@@ -90,5 +90,7 @@ class Targets:
 
 class TypeTargets:
     DELAY = TypeTarget("delay")
+    DELAY_SKIP = TypeTarget("delay-skip")
     ENTER = TypeTarget("enter")
     TAB = TypeTarget("tab")
+    TAB_SKIP = TypeTarget("tab-skip")
