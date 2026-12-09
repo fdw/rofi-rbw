@@ -45,6 +45,8 @@ Please check the [man page](docs/rofi-rbw.1.scd) for details.
 ## Autotyping
 By default, `Alt+1` will type username and password, separated with a `tab` character. However, you can change this behavior by defining your own keybinding (if your selector supports this). For example, `Alt+1:type:username:enter:delay:password:enter` will type the username, `enter`, wait for a second and then type the password and `enter` again.
 
+`delay-skip` and `tab-skip` behave like `delay` and `tab`, but are skipped when the target right before them is empty. For example, `Alt+1:type:username:tab-skip:password` won't press `tab` if the username is empty. `tab-skip` only applies to `type`.
+
 This sequence can also be defined as a field `_autotype` on each credential.
 
 # Installation
