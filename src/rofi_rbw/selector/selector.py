@@ -55,6 +55,7 @@ class Selector(ABC):
         prompt: str,
         show_help_message: bool,
         display_fields: Sequence[DisplayFieldToken],
+        search_fields: Sequence[DisplayFieldToken],
         keybindings: Sequence[SyncKeybinding | EntryKeybinding],
         additional_args: Sequence[str],
     ) -> Dismissed | Sync | SelectedEntry:
@@ -77,7 +78,7 @@ class Selector(ABC):
             for entry in formatted_entries
         ]
 
-    def _format_field(self, entry: Entry, token: DisplayFieldToken) -> str:
+    def _extract_field(self, entry: Entry, token: DisplayFieldToken) -> str:
         match token:
             case DisplayFieldToken.NAME_ONLY:
                 return entry.name
@@ -242,6 +243,12 @@ class Selector(ABC):
         if key.lower() in ["username", "password", "totp"] or re.match(r"^URI \d+$", key):
             return f"{key} (field)"
         return key
+
+    def _search_terms(self, entry: Entry, search_fields: Sequence[DisplayFieldToken]) -> str:
+        return " ".join(self._extract_field(entry, token) for token in search_fields)
+
+    def _format_field(self, entry: Entry, token: DisplayFieldToken) -> str:
+        return self._extract_field(entry, token)
 
     def _extract_targets(self, output: str) -> Sequence[FieldTarget]:
         return [FieldTarget(line.split(":")[0]) for line in output.strip().split("\n")]

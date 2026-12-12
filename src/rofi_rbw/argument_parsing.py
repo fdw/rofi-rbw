@@ -73,7 +73,8 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="store",
         type=int,
         default=0,
-        help="Limit the duration in seconds passwords stay in your clipboard. When not set or <= 0, passwords stay indefinitely",
+        help="Limit the duration in seconds passwords stay in your clipboard. "
+        "When not set or <= 0, passwords stay indefinitely",
     )
     parser.add_argument(
         "--no-help", dest="show_help", action="store_false", help="Don't show a help message about the shortcuts"
@@ -93,7 +94,18 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
         choices=[field.value for field in DisplayFieldToken],
         default=None,
         metavar="DISPLAY_FIELDS",
-        help='Ordered list of fields to show in the selection list, given as separate arguments Defaults to "name_with_folder user"',
+        help="Ordered list of fields to show in the selection list, given as separate arguments. "
+        'Defaults to "name_with_folder user"',
+    )
+    parser.add_argument(
+        "--search-fields",
+        dest="search_fields",
+        action="store",
+        nargs="*",
+        choices=[field.value for field in DisplayFieldToken],
+        default=["uri"],
+        metavar="SEARCH_FIELDS",
+        help='Set of additional fields to use for filtering, but not displayed. Defaults to "uri"',
     )
     parser.add_argument("--no-cache", dest="use_cache", action="store_false", help="Don't save history in cache")
     parser.set_defaults(use_cache=True)
@@ -130,7 +142,8 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="store",
         type=str,
         default=",".join(["Alt+t:type", "Alt+c:copy"]),
-        help="Define the keyboard shortcuts in the target menu in the format <shortcut>:<action> separated with a comma",
+        help="Define the keyboard shortcuts in the target menu in the format <shortcut>:<action>, "
+        "separated with a comma",
     )
     parser.add_argument(
         "--typing-key-delay",
@@ -183,7 +196,8 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
         display_fields = [DisplayFieldToken(field) for field in parsed_args.display_fields]
     elif not parsed_args.show_folders:
         sys.stderr.write(
-            "warning: --no-folder is deprecated and will be removed in a future release. Use --display-fields name_only user instead.\n"
+            "warning: --no-folder is deprecated and will be removed in a future release. "
+            "Use --display-fields name_only user instead.\n"
         )
         display_fields = [DisplayFieldToken.NAME_ONLY, DisplayFieldToken.USER]
     else:
@@ -191,6 +205,9 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
     del parsed_args.show_folders
     parsed_args.display_fields = display_fields
+
+    search_fields = [DisplayFieldToken(field) for field in parsed_args.search_fields]
+    parsed_args.search_fields = [token for token in search_fields if token not in display_fields]
 
     return parsed_args
 

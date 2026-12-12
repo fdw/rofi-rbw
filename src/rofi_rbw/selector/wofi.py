@@ -26,6 +26,7 @@ class Wofi(Selector):
         prompt: str,
         show_help_message: bool,
         display_fields: Sequence[DisplayFieldToken],
+        search_fields: Sequence[DisplayFieldToken],
         keybindings: Sequence[SyncKeybinding | EntryKeybinding],
         additional_args: Sequence[str],
     ) -> Dismissed | Sync | SelectedEntry:

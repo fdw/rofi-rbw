@@ -37,6 +37,7 @@ Please check the [man page](docs/rofi-rbw.1.scd) for details.
 | `--action-sequence-delay` |              | delay in milliseconds (default is `1000`)                     | Duration to wait when a `delay` step is encountered in a keybinding sequence (e.g. `Alt+c:copy:username:delay:password`), for both `type` and `copy` actions.                                                                                                                 |
 | `--no-help`               |              |                                                               | Don't show the help message about the available shortcuts.                                                                                                                                                                                                                    |
 | `--display-fields`        |              | `name_only`, `name_with_folder`, `folder`, `user`, `uri`      | Ordered list of fields to show in the overview, given as separate arguments (e.g. `--display-fields name_only user`). Defaults to `name_with_folder user`.                                                                                                                    |
+| `--search-fields`         |              | same as `--display-fields`                                    | Set of additional fields to use for filtering, but not display. Supported by `rofi` and `fuzzel` only. Defaults to `uri`.                                                                                                                                                     |
 | `--selector-args`         |              |                                                               | Define arguments that will be passed through to `rofi`, `wofi`, `fuzzel` or `bemenu`.<br/>Please note that you need to specify it as `--selector-args="<args>"` or `--selector-args " <args>"` because of a [bug in argparse](https://github.com/python/cpython/issues/53580) |
 | `--selector`              |              | `rofi`, `wofi`, `fuzzel`, `bemenu`                            | Show the selection dialog with this application. Chosen automatically by default.                                                                                                                                                                                             |
 | `--clipboarder`           |              | `xsel`, `xclip`, `wl-copy`, `wl-copy-legacy`                  | Access the clipboard with this application. Chosen automatically by default. `wl-copy-legacy` is for wl-clipboard older than 2.3.0 and is never chosen automatically.                                                                                                         |
@@ -63,7 +64,7 @@ Note that it needs `configargparse` to work.
 
 ## Dependencies
 You also need:
-- Python 3.9 or higher
+- Python 3.10 or higher
 - `rofi`, `wofi`, `fuzzel` or `bemenu`
 - `rbw` 1.14 or higher
 - Something to programmatically type characters into other applications. Depending on your display server, it's `xdotool`, `wtype`, `ydotool` or `dotool`.

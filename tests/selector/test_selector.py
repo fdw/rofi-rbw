@@ -152,3 +152,14 @@ def test_format_and_extract_identity_targets():
 
     extracted = selector._extract_targets("\n".join(lines))
     assert all(isinstance(target, FieldTarget) for target in extracted)
+
+
+def test_search_terms_uri_uses_first_uri():
+    assert dummy_selector._search_terms(default_entry, [DisplayFieldToken.FIRST_URI]) == "https://github.com"
+
+
+def test_search_terms_multiple_fields():
+    assert (
+        dummy_selector._search_terms(default_entry, [DisplayFieldToken.FOLDER, DisplayFieldToken.USER])
+        == "personal user"
+    )
