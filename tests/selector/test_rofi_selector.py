@@ -13,22 +13,22 @@ rofi = Rofi()
 
 def test_show_selection_dismissed(mock_run, entries, tokens):
     mock_run("rofi_rbw.selector.rofi.run", 1, "")
-    assert rofi.show_selection(entries, "p", False, tokens, (), []) is DISMISSED
+    assert rofi.show_selection(entries, "p", False, tokens, [], (), []) is DISMISSED
 
 
 def test_show_selection_plain_pick(mock_run, entries, tokens, second_entry):
     mock_run("rofi_rbw.selector.rofi.run", 0, "1")
-    result = rofi.show_selection(entries, "p", False, tokens, (), [])
+    result = rofi.show_selection(entries, "p", False, tokens, [], (), [])
     assert result == SelectedEntry(second_entry, DEFAULT, (DEFAULT,))
 
 
 def test_show_selection_keybinding(mock_run, entries, tokens, default_entry):
     keybindings = [EntryKeybinding("Alt+m", DEFAULT, (MENU,)), SyncKeybinding("Alt+s")]
     mock_run("rofi_rbw.selector.rofi.run", 10, "0")
-    result = rofi.show_selection(entries, "p", False, tokens, keybindings, [])
+    result = rofi.show_selection(entries, "p", False, tokens, [], keybindings, [])
     assert result == SelectedEntry(default_entry, DEFAULT, (MENU,))
     mock_run("rofi_rbw.selector.rofi.run", 11, "0")
-    assert rofi.show_selection(entries, "p", False, tokens, keybindings, []) is SYNC
+    assert rofi.show_selection(entries, "p", False, tokens, [], keybindings, []) is SYNC
 
 
 def test_select_target_pick(mock_run, plain_credentials):
@@ -99,3 +99,7 @@ def test_rofi_find_entry(default_entry, second_entry, tokens, index):
     formatted = rofi._format_entries([default_entry, second_entry], tokens)[index]
     found = rofi._find_entry([default_entry, second_entry], formatted, tokens)
     assert found == [default_entry, second_entry][index]
+
+
+def test_rofi_search_terms_name_token_uses_plain_name(default_entry):
+    assert rofi._search_terms(default_entry, [DisplayFieldToken.NAME_ONLY]) == "github"

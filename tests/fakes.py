@@ -31,6 +31,7 @@ class DummySelector(Selector):
         prompt: str,
         show_help_message: bool,
         display_fields: Sequence[DisplayFieldToken],
+        search_fields: Sequence[DisplayFieldToken],
         keybindings: Sequence[SyncKeybinding | EntryKeybinding],
         additional_args: Sequence[str],
     ) -> Dismissed | Sync | SelectedEntry:
@@ -151,6 +152,7 @@ def make_app(selector, rbw, action=Action.TYPE, targets=()):
         prompt="p",
         show_help=False,
         display_fields=[],
+        search_fields=[],
         parsed_keybindings=(),
         parsed_menu_keybindings=(),
         selector_args=[],

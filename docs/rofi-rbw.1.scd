@@ -53,6 +53,15 @@ components of the selected entry.
 	_name_with_folder_ renders as _folder/name_. Defaults to
 	_name_with_folder_ _user_.
 
+*--search-fields*=_SEARCH_FIELDS_ [_SEARCH_FIELDS_ ...]
+	Possible values: _name_only_, _name_with_folder_, _folder_,
+	_user_, _uri_
+
+	Set of additional fields that can be used to filter entries even when
+	they are not displayed, given as separate arguments (e.g.
+	*--search-fields* _uri_). Only supported by *rofi* and *fuzzel*.
+	Defaults to _uri_. Passing it without values disables the feature.
+
 *--no-folder* (deprecated)
 	Don't show folders in the list of possible entries. Superseded by
 	*--display-fields*; translates to *--display-fields* _name_only_

@@ -35,6 +35,7 @@ class RofiRbw(object):
                 self.args.prompt,
                 self.args.show_help,
                 self.args.display_fields,
+                self.args.search_fields,
                 self.args.parsed_keybindings,
                 self.args.selector_args,
             ):

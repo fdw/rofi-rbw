@@ -10,28 +10,28 @@ fuzzel = Fuzzel()
 
 def test_show_selection_dismissed(mock_run, entries, tokens):
     mock_run("rofi_rbw.selector.fuzzel.run", 1, "")
-    assert fuzzel.show_selection(entries, "p", False, tokens, (), []) is DISMISSED
+    assert fuzzel.show_selection(entries, "p", False, tokens, [], (), []) is DISMISSED
 
 
 def test_show_selection_plain_pick(mock_run, entries, tokens, second_entry):
     mock_run("rofi_rbw.selector.fuzzel.run", 0, "1")
-    result = fuzzel.show_selection(entries, "p", False, tokens, (), [])
+    result = fuzzel.show_selection(entries, "p", False, tokens, [], (), [])
     assert result == SelectedEntry(second_entry, DEFAULT, (DEFAULT,))
 
 
 def test_show_selection_keybinding(mock_run, entries, tokens, default_entry):
     keybindings = [EntryKeybinding("Alt+m", DEFAULT, (MENU,)), SyncKeybinding("Alt+s")]
     mock_run("rofi_rbw.selector.fuzzel.run", 10, "0")
-    result = fuzzel.show_selection(entries, "p", False, tokens, keybindings, [])
+    result = fuzzel.show_selection(entries, "p", False, tokens, [], keybindings, [])
     assert result == SelectedEntry(default_entry, DEFAULT, (MENU,))
     mock_run("rofi_rbw.selector.fuzzel.run", 11, "0")
-    assert fuzzel.show_selection(entries, "p", False, tokens, keybindings, []) is SYNC
+    assert fuzzel.show_selection(entries, "p", False, tokens, [], keybindings, []) is SYNC
 
 
 def test_keybinding_with_empty_stdout_is_dismissed(mock_run, entries, tokens):
     keybindings = [EntryKeybinding("Alt+m", DEFAULT, (MENU,))]
     mock_run("rofi_rbw.selector.fuzzel.run", 10, "")
-    assert fuzzel.show_selection(entries, "p", False, tokens, keybindings, []) is DISMISSED
+    assert fuzzel.show_selection(entries, "p", False, tokens, [], keybindings, []) is DISMISSED
 
 
 def test_select_target_pick(mock_run, plain_credentials):

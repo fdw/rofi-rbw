@@ -81,3 +81,28 @@ def test_parse_targets_rejects_default(capsys):
     with pytest.raises(SystemExit):
         parse_arguments(["--target", "default"])
     assert '"--target default" is invalid' in capsys.readouterr().err
+
+
+def test_parse_arguments_search_fields_default():
+    args = parse_arguments([])
+    assert args.search_fields == [DisplayFieldToken.FIRST_URI]
+
+
+def test_parse_arguments_search_fields_explicit():
+    args = parse_arguments(["--search-fields", "folder", "uri"])
+    assert args.search_fields == [DisplayFieldToken.FOLDER, DisplayFieldToken.FIRST_URI]
+
+
+def test_parse_arguments_search_fields_empty_disables():
+    args = parse_arguments(["--search-fields"])
+    assert args.search_fields == []
+
+
+def test_parse_arguments_search_fields_invalid_token():
+    with pytest.raises(SystemExit):
+        parse_arguments(["--search-fields", "bogus"])
+
+
+def test_parse_arguments_search_fields_skips_displayed_fields():
+    args = parse_arguments(["--display-fields", "user", "--search-fields", "user", "uri"])
+    assert args.search_fields == [DisplayFieldToken.FIRST_URI]

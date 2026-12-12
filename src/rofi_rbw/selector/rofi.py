@@ -27,6 +27,7 @@ class Rofi(Selector):
         prompt: str,
         show_help_message: bool,
         display_fields: Sequence[DisplayFieldToken],
+        search_fields: Sequence[DisplayFieldToken],
         keybindings: Sequence[SyncKeybinding | EntryKeybinding],
         additional_args: Sequence[str],
     ) -> Dismissed | Sync | SelectedEntry:
@@ -50,7 +51,7 @@ class Rofi(Selector):
 
         rofi = run(
             parameters,
-            input="\n".join(self._format_entries(entries, display_fields)),
+            input="\n".join(self.__format_rows(entries, display_fields, search_fields)),
             capture_output=True,
             encoding="utf-8",
         )
@@ -86,16 +87,31 @@ class Rofi(Selector):
             ),
         ]
 
+    def __format_rows(
+        self,
+        entries: Sequence[Entry],
+        display_fields: Sequence[DisplayFieldToken],
+        search_fields: Sequence[DisplayFieldToken],
+    ) -> Sequence[str]:
+        rows = []
+        for entry, line in zip(entries, self._format_entries(entries, display_fields)):
+            terms = self._search_terms(entry, search_fields)
+            rows.append(f"{line}\0meta\x1f{terms}")
+        return rows
+
     def _format_field(self, entry: Entry, token: DisplayFieldToken) -> str:
         match token:
             case DisplayFieldToken.NAME_ONLY:
-                return f"<b>{escape(super()._format_field(entry, token))}</b>"
+                return f"<b>{escape(self._extract_field(entry, token))}</b>"
             case DisplayFieldToken.NAME_WITH_FOLDER:
                 if entry.folder:
-                    return f"{escape(entry.folder)}/<b>{escape(entry.name)}</b>"
-                return f"<b>{escape(entry.name)}</b>"
+                    return (
+                        f"{escape(self._extract_field(entry, DisplayFieldToken.FOLDER))}/"
+                        f"<b>{escape(self._extract_field(entry, DisplayFieldToken.NAME_ONLY))}</b>"
+                    )
+                return f"<b>{escape(self._extract_field(entry, DisplayFieldToken.NAME_ONLY))}</b>"
             case _:
-                return escape(super()._format_field(entry, token))
+                return escape(self._extract_field(entry, token))
 
     def select_target(
         self,
