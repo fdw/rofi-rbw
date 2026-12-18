@@ -1,6 +1,7 @@
 import argparse
 import shlex
 import sys
+from collections.abc import Sequence
 
 import configargparse
 
@@ -12,7 +13,7 @@ from .models.targets import Target, TypeTarget
 from .paths import config_file_locations
 
 
-def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = configargparse.ArgumentParser(
         description="Insert or copy passwords and usernames from Bitwarden using rofi or rofi-likes.",
         default_config_files=config_file_locations,

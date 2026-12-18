@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .detailed_entry import DetailedEntry
@@ -26,11 +27,11 @@ class Identity(DetailedEntry):
     notes: str | None = None
 
     @property
-    def default_target(self) -> list[Target]:
+    def default_target(self) -> Sequence[Target]:
         return [Targets.FIRST_NAME, Targets.LAST_NAME]
 
     @property
-    def default_autotype_target(self) -> list[TypeTarget]:
+    def default_autotype_target(self) -> Sequence[TypeTarget]:
         return [Targets.FIRST_NAME, TypeTargets.TAB, Targets.LAST_NAME]
 
     def __getitem__(self, target: Target) -> str | None:

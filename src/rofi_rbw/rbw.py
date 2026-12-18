@@ -1,4 +1,5 @@
 import json
+from collections.abc import Sequence
 from json import JSONDecodeError
 from subprocess import run
 from typing import Any
@@ -14,7 +15,7 @@ from .models.note import Note
 
 
 class Rbw:
-    def list_entries(self) -> list[Entry]:
+    def list_entries(self) -> Sequence[Entry]:
         rbw = run(["rbw", "list", "--raw"], encoding="utf-8", capture_output=True)
 
         if rbw.returncode != 0:

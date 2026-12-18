@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from math import floor
 
 from .models.entry import Entry
@@ -9,7 +10,7 @@ class Cache:
         cache_file.parent.mkdir(exist_ok=True)
         self.cache = dict()
 
-    def sorted(self, entries: list[Entry]) -> list[Entry]:
+    def sorted(self, entries: Sequence[Entry]) -> Sequence[Entry]:
         hashed_entries = {entry.hashed: entry for entry in entries}
         sorted_entries = []
 

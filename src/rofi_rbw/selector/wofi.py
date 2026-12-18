@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from subprocess import run
 
 from ..abstractionhelper import is_installed, is_wayland
@@ -21,12 +22,12 @@ class Wofi(Selector):
 
     def show_selection(
         self,
-        entries: list[Entry],
+        entries: Sequence[Entry],
         prompt: str,
         show_help_message: bool,
-        display_fields: list[DisplayFieldToken],
-        keybindings: list[Keybinding],
-        additional_args: list[str],
+        display_fields: Sequence[DisplayFieldToken],
+        keybindings: Sequence[Keybinding],
+        additional_args: Sequence[str],
     ) -> tuple[None, Action | None, Entry | None]:
         parameters = ["wofi", "--dmenu", "-p", prompt, *additional_args]
 
@@ -45,9 +46,9 @@ class Wofi(Selector):
         self,
         entry: DetailedEntry,
         show_help_message: bool,
-        keybindings: list[Keybinding],
-        additional_args: list[str],
-    ) -> tuple[list[Target] | None, Action | None]:
+        keybindings: Sequence[Keybinding],
+        additional_args: Sequence[str],
+    ) -> tuple[Sequence[Target] | None, Action | None]:
         parameters = ["wofi", "--dmenu", "-p", "Choose target", *additional_args]
 
         wofi = run(

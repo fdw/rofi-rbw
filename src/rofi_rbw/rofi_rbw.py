@@ -1,4 +1,5 @@
 import time
+from collections.abc import Sequence
 
 from .argument_parsing import parse_arguments
 from .cache import Cache
@@ -75,7 +76,7 @@ class RofiRbw(object):
 
         self.__execute_action(entry)
 
-    def __show_target_menu(self, entry: DetailedEntry, show_help_message: bool) -> tuple[list[Target], Action | None]:
+    def __show_target_menu(self, entry: DetailedEntry, show_help_message: bool) -> tuple[Sequence[Target], Action | None]:
         targets, action = self.selector.select_target(
             entry, show_help_message, self.args.parsed_menu_keybindings, additional_args=self.args.selector_args
         )
@@ -96,7 +97,7 @@ class RofiRbw(object):
             case Action.PRINT:
                 print("\n".join([detailed_entry[target] for target in targets]))
 
-    def __configure_targets(self, detailed_entry: DetailedEntry) -> list[Target]:
+    def __configure_targets(self, detailed_entry: DetailedEntry) -> Sequence[Target]:
         if self.args.targets:
             return self.args.targets
 
@@ -105,7 +106,7 @@ class RofiRbw(object):
 
         return detailed_entry.default_target
 
-    def __type_targets(self, detailed_entry: DetailedEntry, targets: list[Target]):
+    def __type_targets(self, detailed_entry: DetailedEntry, targets: Sequence[Target]):
         previous_empty = False
         for target in targets:
             match target:
@@ -130,7 +131,7 @@ class RofiRbw(object):
             if self.args.use_notify_send:
                 self.notifer.notify("totp copied to clipboard")
 
-    def __copy_targets(self, detailed_entry: DetailedEntry, targets: list[Target]):
+    def __copy_targets(self, detailed_entry: DetailedEntry, targets: Sequence[Target]):
         previous_empty = False
         for target in targets:
             if target == TypeTargets.DELAY:

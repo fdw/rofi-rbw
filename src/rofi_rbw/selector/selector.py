@@ -1,5 +1,6 @@
 import re
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from html import unescape
 
 from ..models.action import Action
@@ -48,13 +49,13 @@ class Selector(ABC):
     @abstractmethod
     def show_selection(
         self,
-        entries: list[Entry],
+        entries: Sequence[Entry],
         prompt: str,
         show_help_message: bool,
-        display_fields: list[DisplayFieldToken],
-        keybindings: list[Keybinding],
-        additional_args: list[str],
-    ) -> tuple[list[Target] | None, Action | None, Entry | None]:
+        display_fields: Sequence[DisplayFieldToken],
+        keybindings: Sequence[Keybinding],
+        additional_args: Sequence[str],
+    ) -> tuple[Sequence[Target] | None, Action | None, Entry | None]:
         pass
 
     @abstractmethod
@@ -62,12 +63,12 @@ class Selector(ABC):
         self,
         entry: DetailedEntry,
         show_help_message: bool,
-        keybindings: list[Keybinding],
-        additional_args: list[str],
-    ) -> tuple[list[Target] | None, Action | None]:
+        keybindings: Sequence[Keybinding],
+        additional_args: Sequence[str],
+    ) -> tuple[Sequence[Target] | None, Action | None]:
         pass
 
-    def _format_entries(self, entries: list[Entry], display_fields: list[DisplayFieldToken]) -> list[str]:
+    def _format_entries(self, entries: Sequence[Entry], display_fields: Sequence[DisplayFieldToken]) -> Sequence[str]:
         def unescaped_ljust(s: str, width: int, fillchar: str = " ") -> str:
             return s.ljust(len(s) + width - len(unescape(s)), fillchar)
 
@@ -85,7 +86,7 @@ class Selector(ABC):
         ]
 
     def _find_entry(
-        self, entries: list[Entry], formatted_string: str, display_fields: list[DisplayFieldToken]
+        self, entries: Sequence[Entry], formatted_string: str, display_fields: Sequence[DisplayFieldToken]
     ) -> Entry:
         pattern = f"^{' {2,}'.join(f'(?P<{token.name.lower()}>.*?)' for token in display_fields)}$"
         match = re.compile(pattern).search(formatted_string)
@@ -98,7 +99,7 @@ class Selector(ABC):
             )
         )
 
-    def _format_targets_from_entry(self, entry: DetailedEntry) -> list[str]:
+    def _format_targets_from_entry(self, entry: DetailedEntry) -> Sequence[str]:
         match entry:
             case Credentials():
                 return self._format_targets_from_credential(entry)
@@ -111,7 +112,7 @@ class Selector(ABC):
             case _:
                 return []
 
-    def _format_targets_from_credential(self, credentials: Credentials) -> list[str]:
+    def _format_targets_from_credential(self, credentials: Credentials) -> Sequence[str]:
         targets = []
         if credentials.username:
             targets.append(f"Username: {credentials.username}")
@@ -131,7 +132,7 @@ class Selector(ABC):
 
         return targets
 
-    def _format_targets_from_card(self, card: Card) -> list[str]:
+    def _format_targets_from_card(self, card: Card) -> Sequence[str]:
         targets = []
         if card.number:
             targets.append(f"Number: {card.number}")
@@ -150,7 +151,7 @@ class Selector(ABC):
 
         return targets
 
-    def _format_targets_from_note(self, note: Note) -> list[str]:
+    def _format_targets_from_note(self, note: Note) -> Sequence[str]:
         targets = []
         if note.notes:
             value = note.notes.replace("\n", "|")
@@ -160,7 +161,7 @@ class Selector(ABC):
 
         return targets
 
-    def _format_targets_from_identity(self, identity: Identity) -> list[str]:
+    def _format_targets_from_identity(self, identity: Identity) -> Sequence[str]:
         targets = []
         if identity.title:
             targets.append(f"Title: {identity.title}")
@@ -232,7 +233,7 @@ class Selector(ABC):
             case DisplayFieldToken.FIRST_URI:
                 return entry.uris[0] if entry.uris else ""
 
-    def _extract_targets(self, output: str) -> list[Target]:
+    def _extract_targets(self, output: str) -> Sequence[Target]:
         return [Target(line.split(":")[0]) for line in output.strip().split("\n")]
 
 

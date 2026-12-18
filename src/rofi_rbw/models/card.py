@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .detailed_entry import DetailedEntry
@@ -15,11 +16,11 @@ class Card(DetailedEntry):
     notes: str | None = None
 
     @property
-    def default_target(self) -> list[Target]:
+    def default_target(self) -> Sequence[Target]:
         return [Targets.NUMBER, Targets.EXPIRY, Targets.CODE]
 
     @property
-    def default_autotype_target(self) -> list[TypeTarget]:
+    def default_autotype_target(self) -> Sequence[TypeTarget]:
         return [Targets.NUMBER, TypeTargets.TAB, Targets.EXPIRY, TypeTargets.TAB, Targets.CODE]
 
     def __getitem__(self, target: Target) -> str | None:

@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from subprocess import run
 
@@ -12,8 +13,8 @@ class Credentials(DetailedEntry):
     password: str | None = ""
     has_totp: bool = False
     notes: str | None = ""
-    uris: list[str] = field(default_factory=list)
-    fields: list[Field] = field(default_factory=list)
+    uris: Sequence[str] = field(default_factory=tuple)
+    fields: Sequence[Field] = field(default_factory=tuple)
 
     def __getitem__(self, target: Target) -> str | None:
         match target:
@@ -33,11 +34,11 @@ class Credentials(DetailedEntry):
                 )
 
     @property
-    def default_target(self) -> list[Target]:
+    def default_target(self) -> Sequence[Target]:
         return [Targets.USERNAME, Targets.PASSWORD]
 
     @property
-    def default_autotype_target(self) -> list[TypeTarget]:
+    def default_autotype_target(self) -> Sequence[TypeTarget]:
         return [Targets.USERNAME, TypeTargets.TAB, Targets.PASSWORD]
 
     @property

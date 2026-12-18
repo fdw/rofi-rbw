@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from rofi_rbw.models.field import Field
@@ -9,7 +10,7 @@ from rofi_rbw.models.targets import Target, TypeTarget
 class DetailedEntry(ABC):
     name: str
     folder: str | None = ""
-    fields: list[Field] = field(default_factory=list)
+    fields: Sequence[Field] = field(default_factory=tuple)
 
     @abstractmethod
     def __getitem__(self, target: Target) -> str | None:
@@ -17,16 +18,16 @@ class DetailedEntry(ABC):
 
     @property
     @abstractmethod
-    def default_target(self) -> list[Target]:
+    def default_target(self) -> Sequence[Target]:
         pass
 
     @property
     @abstractmethod
-    def default_autotype_target(self) -> list[TypeTarget]:
+    def default_autotype_target(self) -> Sequence[TypeTarget]:
         pass
 
     @property
-    def autotype_sequence(self) -> list[TypeTarget] | None:
+    def autotype_sequence(self) -> Sequence[TypeTarget] | None:
         sequence = next((field for field in self.fields if field.key == "_autotype"), None)
         if sequence is None:
             return None

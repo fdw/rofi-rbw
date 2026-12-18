@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import cached_property
 from hashlib import sha1
@@ -11,7 +12,7 @@ class Entry:
     folder: str
     username: str
     type: EntryType
-    uris: list[str] = field(default_factory=list)
+    uris: Sequence[str] = field(default_factory=tuple)
 
     @cached_property
     def hashed(self) -> str:

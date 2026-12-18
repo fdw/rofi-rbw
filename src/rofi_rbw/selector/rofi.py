@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from html import escape
 from subprocess import run
 
@@ -22,13 +23,13 @@ class Rofi(Selector):
 
     def show_selection(
         self,
-        entries: list[Entry],
+        entries: Sequence[Entry],
         prompt: str,
         show_help_message: bool,
-        display_fields: list[DisplayFieldToken],
-        keybindings: list[Keybinding],
-        additional_args: list[str],
-    ) -> tuple[list[Target] | None, Action | None, Entry | None]:
+        display_fields: Sequence[DisplayFieldToken],
+        keybindings: Sequence[Keybinding],
+        additional_args: Sequence[str],
+    ) -> tuple[Sequence[Target] | None, Action | None, Entry | None]:
         parameters = [
             "rofi",
             "-markup-rows",
@@ -80,9 +81,9 @@ class Rofi(Selector):
         self,
         entry: DetailedEntry,
         show_help_message: bool,
-        keybindings: list[Keybinding],
-        additional_args: list[str],
-    ) -> tuple[list[Target] | None, Action | None]:
+        keybindings: Sequence[Keybinding],
+        additional_args: Sequence[str],
+    ) -> tuple[Sequence[Target] | None, Action | None]:
         parameters = [
             "rofi",
             "-markup-rows",
@@ -113,14 +114,14 @@ class Rofi(Selector):
 
         return (self._extract_targets(rofi.stdout)), action
 
-    def __build_parameters_for_keybindings(self, keybindings: list[Keybinding]) -> list[str]:
+    def __build_parameters_for_keybindings(self, keybindings: Sequence[Keybinding]) -> Sequence[str]:
         params = []
         for index, keybinding in enumerate(keybindings):
             params.extend([f"-kb-custom-{1 + index}", keybinding.shortcut])
 
         return params
 
-    def __format_keybindings_message(self, keybindings: list[Keybinding]):
+    def __format_keybindings_message(self, keybindings: Sequence[Keybinding]):
         return [
             "-mesg",
             " | ".join(

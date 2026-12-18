@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from subprocess import run
 
 from ..abstractionhelper import is_installed, is_wayland
@@ -21,13 +22,13 @@ class Fuzzel(Selector):
 
     def show_selection(
         self,
-        entries: list[Entry],
+        entries: Sequence[Entry],
         prompt: str,
         show_help_message: bool,
-        display_fields: list[DisplayFieldToken],
-        keybindings: list[Keybinding],
-        additional_args: list[str],
-    ) -> tuple[list[Target] | None, Action | None, Entry | None]:
+        display_fields: Sequence[DisplayFieldToken],
+        keybindings: Sequence[Keybinding],
+        additional_args: Sequence[str],
+    ) -> tuple[Sequence[Target] | None, Action | None, Entry | None]:
         parameters = [
             "fuzzel",
             "--dmenu",
@@ -65,9 +66,9 @@ class Fuzzel(Selector):
         self,
         entry: DetailedEntry,
         show_help_message: bool,
-        keybindings: list[Keybinding],
-        additional_args: list[str],
-    ) -> tuple[list[Target] | None, Action | None]:
+        keybindings: Sequence[Keybinding],
+        additional_args: Sequence[str],
+    ) -> tuple[Sequence[Target] | None, Action | None]:
         parameters = [
             "fuzzel",
             "--dmenu",
@@ -96,7 +97,7 @@ class Fuzzel(Selector):
 
         return (self._extract_targets(fuzzel.stdout)), action
 
-    def __build_parameters_for_keybindings(self, keybindings: list[Keybinding]) -> list[str]:
+    def __build_parameters_for_keybindings(self, keybindings: Sequence[Keybinding]) -> Sequence[str]:
         params = []
         for index, keybinding in enumerate(keybindings):
             params.append(
@@ -107,7 +108,7 @@ class Fuzzel(Selector):
     def __translate_shortcut(self, shortcut: str) -> str:
         return "+".join("Mod1" if token == "Alt" else token for token in shortcut.split("+"))
 
-    def __format_keybindings_message(self, keybindings: list[Keybinding]) -> list[str]:
+    def __format_keybindings_message(self, keybindings: Sequence[Keybinding]) -> Sequence[str]:
         return [
             "--mesg",
             " | ".join(

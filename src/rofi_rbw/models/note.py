@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from .detailed_entry import DetailedEntry
@@ -8,7 +9,7 @@ from .targets import Target, Targets, TypeTarget
 @dataclass(frozen=True)
 class Note(DetailedEntry):
     notes: str | None = ""
-    fields: list[Field] = field(default_factory=list)
+    fields: Sequence[Field] = field(default_factory=tuple)
 
     def __getitem__(self, target: Target) -> str | None:
         if target == Targets.NOTES:
@@ -19,9 +20,9 @@ class Note(DetailedEntry):
             )
 
     @property
-    def default_target(self) -> list[Target]:
+    def default_target(self) -> Sequence[Target]:
         return [Targets.NOTES]
 
     @property
-    def default_autotype_target(self) -> list[TypeTarget]:
+    def default_autotype_target(self) -> Sequence[TypeTarget]:
         return [Targets.NOTES]

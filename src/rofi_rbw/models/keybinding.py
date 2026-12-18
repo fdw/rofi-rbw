@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .action import Action
@@ -8,4 +9,4 @@ from .targets import TypeTarget
 class Keybinding:
     shortcut: str
     action: Action | None
-    targets: list[TypeTarget] | None
+    targets: Sequence[TypeTarget] | None
