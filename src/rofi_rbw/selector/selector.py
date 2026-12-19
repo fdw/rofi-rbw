@@ -12,7 +12,7 @@ from ..models.entry import Entry
 from ..models.identity import Identity
 from ..models.keybinding import Keybinding
 from ..models.note import Note
-from ..models.targets import Target, Targets
+from ..models.targets import FieldTarget, TypeTarget
 
 
 class Selector(ABC):
@@ -55,7 +55,7 @@ class Selector(ABC):
         display_fields: Sequence[DisplayFieldToken],
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[Target] | None, Action | None, Entry | None]:
+    ) -> tuple[Sequence[FieldTarget | TypeTarget] | None, Action | None, Entry | None]:
         pass
 
     @abstractmethod
@@ -65,7 +65,7 @@ class Selector(ABC):
         show_help_message: bool,
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[Target] | None, Action | None]:
+    ) -> tuple[Sequence[FieldTarget] | None, Action | None]:
         pass
 
     def _format_entries(self, entries: Sequence[Entry], display_fields: Sequence[DisplayFieldToken]) -> Sequence[str]:
@@ -211,7 +211,7 @@ class Selector(ABC):
         return key
 
     def _format_action_and_targets(self, keybinding: Keybinding) -> str:
-        if keybinding.targets and Targets.MENU in keybinding.targets:
+        if keybinding.targets and FieldTarget.MENU in keybinding.targets:
             return "Menu"
         elif keybinding.action == Action.SYNC:
             return "Sync logins"
@@ -233,8 +233,8 @@ class Selector(ABC):
             case DisplayFieldToken.FIRST_URI:
                 return entry.uris[0] if entry.uris else ""
 
-    def _extract_targets(self, output: str) -> Sequence[Target]:
-        return [Target(line.split(":")[0]) for line in output.strip().split("\n")]
+    def _extract_targets(self, output: str) -> Sequence[FieldTarget]:
+        return [FieldTarget(line.split(":")[0]) for line in output.strip().split("\n")]
 
 
 class NoSelectorFoundException(Exception):

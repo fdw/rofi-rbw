@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .detailed_entry import DetailedEntry
-from .targets import Target, Targets, TypeTarget, TypeTargets
+from .targets import FieldTarget, TypeTarget
 
 
 @dataclass(frozen=True)
@@ -16,24 +16,24 @@ class Card(DetailedEntry):
     notes: str | None = None
 
     @property
-    def default_target(self) -> Sequence[Target]:
-        return [Targets.NUMBER, Targets.EXPIRY, Targets.CODE]
+    def default_target(self) -> Sequence[FieldTarget]:
+        return [FieldTarget.NUMBER, FieldTarget.EXPIRY, FieldTarget.CODE]
 
     @property
-    def default_autotype_target(self) -> Sequence[TypeTarget]:
-        return [Targets.NUMBER, TypeTargets.TAB, Targets.EXPIRY, TypeTargets.TAB, Targets.CODE]
+    def default_autotype_target(self) -> Sequence[FieldTarget | TypeTarget]:
+        return [FieldTarget.NUMBER, TypeTarget.TAB, FieldTarget.EXPIRY, TypeTarget.TAB, FieldTarget.CODE]
 
-    def __getitem__(self, target: Target) -> str | None:
+    def __getitem__(self, target: FieldTarget) -> str | None:
         match target:
-            case Targets.NUMBER:
+            case FieldTarget.NUMBER:
                 return self.number
-            case Targets.CARDHOLDER:
+            case FieldTarget.CARDHOLDER:
                 return self.cardholder_name
-            case Targets.BRAND:
+            case FieldTarget.BRAND:
                 return self.brand
-            case Targets.EXPIRY:
+            case FieldTarget.EXPIRY:
                 return f"{self.exp_year:0>4}-{self.exp_month:0>2}"
-            case Targets.CODE:
+            case FieldTarget.CODE:
                 return self.code
             case _:
                 return next(

@@ -7,7 +7,7 @@ from ..models.detailed_entry import DetailedEntry
 from ..models.display_field_token import DisplayFieldToken
 from ..models.entry import Entry
 from ..models.keybinding import Keybinding
-from ..models.targets import Target
+from ..models.targets import FieldTarget
 from .selector import Selector
 
 
@@ -48,7 +48,7 @@ class Bemenu(Selector):
         show_help_message: bool,
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[Target] | None, Action | None]:
+    ) -> tuple[Sequence[FieldTarget] | None, Action | None]:
         parameters = ["bemenu", "-p", "Choose target", *additional_args]
 
         bemenu = run(

@@ -2,6 +2,7 @@ import pytest
 
 from rofi_rbw.argument_parsing import parse_arguments
 from rofi_rbw.models.display_field_token import DisplayFieldToken
+from rofi_rbw.models.targets import FieldTarget, TypeTarget
 
 
 def test_parse_arguments_display_fields_default():
@@ -59,3 +60,18 @@ def test_parse_arguments_no_deprecation_warning_with_display_fields(capsys):
 def test_parse_arguments_action_sequence_delay(argv, expected):
     args = parse_arguments(argv)
     assert args.action_sequence_delay == expected
+
+
+def test_parse_targets_classifies_control_tokens():
+    args = parse_arguments(["--target", "tab", "--target", "username"])
+    assert args.targets == [TypeTarget.TAB, FieldTarget.USERNAME]
+    assert isinstance(args.targets[0], TypeTarget)
+    assert isinstance(args.targets[1], FieldTarget)
+
+
+def test_parse_keybindings_classifies_targets():
+    args = parse_arguments([])
+    targets = args.parsed_keybindings[0].targets
+    assert targets == [FieldTarget.USERNAME, TypeTarget.TAB, FieldTarget.PASSWORD]
+    assert isinstance(targets[0], FieldTarget)
+    assert isinstance(targets[1], TypeTarget)

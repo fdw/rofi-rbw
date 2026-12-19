@@ -4,7 +4,7 @@ from rofi_rbw.models.display_field_token import DisplayFieldToken
 from rofi_rbw.models.entry import Entry
 from rofi_rbw.models.EntryType import EntryType
 from rofi_rbw.models.identity import Identity
-from rofi_rbw.models.targets import Targets
+from rofi_rbw.models.targets import FieldTarget
 
 from .DummySelector import DummySelector
 
@@ -152,4 +152,11 @@ def test_format_and_extract_identity_targets():
     lines = selector._format_targets_from_entry(identity)
 
     assert lines == ["First name: Taro", "Postal code: 100-0001", "SSN: 1*****"]
-    assert selector._extract_targets("\n".join(lines)) == [Targets.FIRST_NAME, Targets.POSTAL_CODE, Targets.SSN]
+    assert selector._extract_targets("\n".join(lines)) == [
+        FieldTarget.FIRST_NAME,
+        FieldTarget.POSTAL_CODE,
+        FieldTarget.SSN,
+    ]
+
+    extracted = selector._extract_targets("\n".join(lines))
+    assert all(isinstance(target, FieldTarget) for target in extracted)

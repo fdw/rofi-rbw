@@ -1,5 +1,47 @@
-class Target:
+from enum import Enum
+
+
+class TypeTarget(Enum):
+    DELAY = "delay"
+    DELAY_SKIP = "delay-skip"
+    ENTER = "enter"
+    TAB = "tab"
+    TAB_SKIP = "tab-skip"
+
+    @property
+    def raw(self) -> str:
+        return self.value
+
+
+class FieldTarget:
     __value: str
+
+    USERNAME: "FieldTarget"
+    PASSWORD: "FieldTarget"
+    TOTP: "FieldTarget"
+    NUMBER: "FieldTarget"
+    CARDHOLDER: "FieldTarget"
+    BRAND: "FieldTarget"
+    EXPIRY: "FieldTarget"
+    CODE: "FieldTarget"
+    TITLE: "FieldTarget"
+    FIRST_NAME: "FieldTarget"
+    MIDDLE_NAME: "FieldTarget"
+    LAST_NAME: "FieldTarget"
+    ADDRESS_1: "FieldTarget"
+    ADDRESS_2: "FieldTarget"
+    ADDRESS_3: "FieldTarget"
+    CITY: "FieldTarget"
+    STATE: "FieldTarget"
+    POSTAL_CODE: "FieldTarget"
+    COUNTRY: "FieldTarget"
+    PHONE: "FieldTarget"
+    EMAIL: "FieldTarget"
+    SSN: "FieldTarget"
+    LICENSE_NUMBER: "FieldTarget"
+    PASSPORT_NUMBER: "FieldTarget"
+    NOTES: "FieldTarget"
+    MENU: "FieldTarget"
 
     def __init__(self, input: str):
         prepared_input = input.strip()
@@ -51,46 +93,44 @@ class Target:
     def raw(self):
         return self.__value
 
-    def __eq__(self, other):
-        return self.__value == other.__value
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, FieldTarget):
+            return self.__value == other.__value
+        return NotImplemented
 
 
-class TypeTarget(Target):
-    pass
+FieldTarget.USERNAME = FieldTarget("username")
+FieldTarget.PASSWORD = FieldTarget("password")
+FieldTarget.TOTP = FieldTarget("totp")
+FieldTarget.NUMBER = FieldTarget("number")
+FieldTarget.CARDHOLDER = FieldTarget("cardholder")
+FieldTarget.BRAND = FieldTarget("brand")
+FieldTarget.EXPIRY = FieldTarget("expiry")
+FieldTarget.CODE = FieldTarget("code")
+FieldTarget.TITLE = FieldTarget("title")
+FieldTarget.FIRST_NAME = FieldTarget("first name")
+FieldTarget.MIDDLE_NAME = FieldTarget("middle name")
+FieldTarget.LAST_NAME = FieldTarget("last name")
+FieldTarget.ADDRESS_1 = FieldTarget("address 1")
+FieldTarget.ADDRESS_2 = FieldTarget("address 2")
+FieldTarget.ADDRESS_3 = FieldTarget("address 3")
+FieldTarget.CITY = FieldTarget("city")
+FieldTarget.STATE = FieldTarget("state")
+FieldTarget.POSTAL_CODE = FieldTarget("postal code")
+FieldTarget.COUNTRY = FieldTarget("country")
+FieldTarget.PHONE = FieldTarget("phone")
+FieldTarget.EMAIL = FieldTarget("email")
+FieldTarget.SSN = FieldTarget("ssn")
+FieldTarget.LICENSE_NUMBER = FieldTarget("license number")
+FieldTarget.PASSPORT_NUMBER = FieldTarget("passport number")
+FieldTarget.NOTES = FieldTarget("notes")
+FieldTarget.MENU = FieldTarget("menu")
+
+_CONTROL_TOKENS = frozenset(token.value for token in TypeTarget)
 
 
-class Targets:
-    USERNAME = Target("username")
-    PASSWORD = Target("password")
-    TOTP = Target("totp")
-    NUMBER = Target("number")
-    CARDHOLDER = Target("cardholder")
-    BRAND = Target("brand")
-    EXPIRY = Target("expiry")
-    CODE = Target("code")
-    TITLE = Target("title")
-    FIRST_NAME = Target("first name")
-    MIDDLE_NAME = Target("middle name")
-    LAST_NAME = Target("last name")
-    ADDRESS_1 = Target("address 1")
-    ADDRESS_2 = Target("address 2")
-    ADDRESS_3 = Target("address 3")
-    CITY = Target("city")
-    STATE = Target("state")
-    POSTAL_CODE = Target("postal code")
-    COUNTRY = Target("country")
-    PHONE = Target("phone")
-    EMAIL = Target("email")
-    SSN = Target("ssn")
-    LICENSE_NUMBER = Target("license number")
-    PASSPORT_NUMBER = Target("passport number")
-    NOTES = Target("notes")
-    MENU = Target("menu")
-
-
-class TypeTargets:
-    DELAY = TypeTarget("delay")
-    DELAY_SKIP = TypeTarget("delay-skip")
-    ENTER = TypeTarget("enter")
-    TAB = TypeTarget("tab")
-    TAB_SKIP = TypeTarget("tab-skip")
+def parseTarget(token: str) -> FieldTarget | TypeTarget:
+    prepared = token.strip()
+    if prepared in _CONTROL_TOKENS:
+        return TypeTarget(prepared)
+    return FieldTarget(prepared)

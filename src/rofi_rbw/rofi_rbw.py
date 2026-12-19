@@ -7,7 +7,7 @@ from .clipboarder.clipboarder import Clipboarder
 from .models.action import Action
 from .models.credentials import Credentials
 from .models.detailed_entry import DetailedEntry
-from .models.targets import Target, Targets, TypeTargets
+from .models.targets import FieldTarget, TypeTarget
 from .notifier import Notifier
 from .rbw import Rbw
 from .selector.selector import Selector
@@ -65,7 +65,7 @@ class RofiRbw(object):
         if selected_action is not None:
             self.args.action = selected_action
 
-        if self.args.targets is not None and Targets.MENU in self.args.targets:
+        if self.args.targets is not None and FieldTarget.MENU in self.args.targets:
             targets, action = self.__show_target_menu(
                 entry,
                 self.args.show_help,
@@ -76,7 +76,9 @@ class RofiRbw(object):
 
         self.__execute_action(entry)
 
-    def __show_target_menu(self, entry: DetailedEntry, show_help_message: bool) -> tuple[Sequence[Target], Action | None]:
+    def __show_target_menu(
+        self, entry: DetailedEntry, show_help_message: bool
+    ) -> tuple[Sequence[FieldTarget] | None, Action | None]:
         targets, action = self.selector.select_target(
             entry, show_help_message, self.args.parsed_menu_keybindings, additional_args=self.args.selector_args
         )
@@ -95,9 +97,9 @@ class RofiRbw(object):
             case Action.COPY:
                 self.__copy_targets(detailed_entry, targets)
             case Action.PRINT:
-                print("\n".join([detailed_entry[target] for target in targets]))
+                print("\n".join([detailed_entry[target] for target in targets if isinstance(target, FieldTarget)]))
 
-    def __configure_targets(self, detailed_entry: DetailedEntry) -> Sequence[Target]:
+    def __configure_targets(self, detailed_entry: DetailedEntry) -> Sequence[FieldTarget | TypeTarget]:
         if self.args.targets:
             return self.args.targets
 
@@ -106,39 +108,41 @@ class RofiRbw(object):
 
         return detailed_entry.default_target
 
-    def __type_targets(self, detailed_entry: DetailedEntry, targets: Sequence[Target]):
+    def __type_targets(self, detailed_entry: DetailedEntry, targets: Sequence[FieldTarget | TypeTarget]):
         previous_empty = False
         for target in targets:
-            match target:
-                case TypeTargets.DELAY:
-                    time.sleep(self.args.action_sequence_delay / 1000)
-                case TypeTargets.DELAY_SKIP:
-                    if not previous_empty:
+            if isinstance(target, TypeTarget):
+                match target:
+                    case TypeTarget.DELAY:
                         time.sleep(self.args.action_sequence_delay / 1000)
-                case TypeTargets.ENTER:
-                    self.typer.press_key(Key.ENTER)
-                case TypeTargets.TAB:
-                    self.typer.press_key(Key.TAB)
-                case TypeTargets.TAB_SKIP:
-                    if not previous_empty:
+                    case TypeTarget.DELAY_SKIP:
+                        if not previous_empty:
+                            time.sleep(self.args.action_sequence_delay / 1000)
+                    case TypeTarget.ENTER:
+                        self.typer.press_key(Key.ENTER)
+                    case TypeTarget.TAB:
                         self.typer.press_key(Key.TAB)
-                case _:
-                    value = detailed_entry[target]
-                    previous_empty = not value
-                    self.typer.type_characters(value, self.args.start_delay, self.args.key_delay, self.active_window)
-        if Targets.PASSWORD in targets and isinstance(detailed_entry, Credentials) and detailed_entry.totp != "":
+                    case TypeTarget.TAB_SKIP:
+                        if not previous_empty:
+                            self.typer.press_key(Key.TAB)
+            else:
+                value = detailed_entry[target]
+                previous_empty = not value
+                self.typer.type_characters(value, self.args.start_delay, self.args.key_delay, self.active_window)
+        if FieldTarget.PASSWORD in targets and isinstance(detailed_entry, Credentials) and detailed_entry.totp != "":
             self.clipboarder.copy_to_clipboard(detailed_entry.totp)
             if self.args.use_notify_send:
                 self.notifer.notify("totp copied to clipboard")
 
-    def __copy_targets(self, detailed_entry: DetailedEntry, targets: Sequence[Target]):
+    def __copy_targets(self, detailed_entry: DetailedEntry, targets: Sequence[FieldTarget | TypeTarget]):
         previous_empty = False
         for target in targets:
-            if target == TypeTargets.DELAY:
-                time.sleep(self.args.action_sequence_delay / 1000)
-            elif target == TypeTargets.DELAY_SKIP:
-                if not previous_empty:
+            if isinstance(target, TypeTarget):
+                if target is TypeTarget.DELAY:
                     time.sleep(self.args.action_sequence_delay / 1000)
+                elif target is TypeTarget.DELAY_SKIP:
+                    if not previous_empty:
+                        time.sleep(self.args.action_sequence_delay / 1000)
             else:
                 value = detailed_entry[target]
                 previous_empty = not value
@@ -149,5 +153,5 @@ class RofiRbw(object):
                 if self.args.use_notify_send:
                     self.notifer.notify(f"{target.raw} copied to clipboard")
 
-        if len(targets) == 1 and targets[0] == Targets.PASSWORD:
+        if len(targets) == 1 and targets[0] == FieldTarget.PASSWORD:
             self.clipboarder.clear_clipboard_after(self.args.clear)

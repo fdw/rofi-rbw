@@ -9,7 +9,7 @@ from . import __version__
 from .models.action import Action
 from .models.display_field_token import DisplayFieldToken
 from .models.keybinding import Keybinding
-from .models.targets import Target, TypeTarget
+from .models.targets import parseTarget
 from .paths import config_file_locations
 
 
@@ -163,7 +163,7 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parsed_args.action = Action(parsed_args.action)
 
     if parsed_args.targets:
-        parsed_args.targets = [Target(target) for target in parsed_args.targets]
+        parsed_args.targets = [parseTarget(target) for target in parsed_args.targets]
     else:
         parsed_args.targets = None
 
@@ -174,7 +174,7 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
             Keybinding(
                 elements[0],
                 Action(elements[1]) if elements[1] else None,
-                [TypeTarget(target_string) for target_string in elements[2:]],
+                [parseTarget(target_string) for target_string in elements[2:]],
             )
         )
 

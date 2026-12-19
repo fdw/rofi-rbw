@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from rofi_rbw.models.field import Field
-from rofi_rbw.models.targets import Target, TypeTarget
+from rofi_rbw.models.targets import FieldTarget, TypeTarget, parseTarget
 
 
 @dataclass(frozen=True)
@@ -13,23 +13,23 @@ class DetailedEntry(ABC):
     fields: Sequence[Field] = field(default_factory=tuple)
 
     @abstractmethod
-    def __getitem__(self, target: Target) -> str | None:
+    def __getitem__(self, target: FieldTarget) -> str | None:
         pass
 
     @property
     @abstractmethod
-    def default_target(self) -> Sequence[Target]:
+    def default_target(self) -> Sequence[FieldTarget]:
         pass
 
     @property
     @abstractmethod
-    def default_autotype_target(self) -> Sequence[TypeTarget]:
+    def default_autotype_target(self) -> Sequence[FieldTarget | TypeTarget]:
         pass
 
     @property
-    def autotype_sequence(self) -> Sequence[TypeTarget] | None:
+    def autotype_sequence(self) -> Sequence[FieldTarget | TypeTarget] | None:
         sequence = next((field for field in self.fields if field.key == "_autotype"), None)
         if sequence is None:
             return None
 
-        return [TypeTarget(target_string) for target_string in sequence.value.strip().split(":")]
+        return [parseTarget(target_string) for target_string in sequence.value.strip().split(":")]

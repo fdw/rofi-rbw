@@ -4,7 +4,7 @@ from subprocess import run
 
 from .detailed_entry import DetailedEntry
 from .field import Field
-from .targets import Target, Targets, TypeTarget, TypeTargets
+from .targets import FieldTarget, TypeTarget
 
 
 @dataclass(frozen=True)
@@ -16,15 +16,15 @@ class Credentials(DetailedEntry):
     uris: Sequence[str] = field(default_factory=tuple)
     fields: Sequence[Field] = field(default_factory=tuple)
 
-    def __getitem__(self, target: Target) -> str | None:
+    def __getitem__(self, target: FieldTarget) -> str | None:
         match target:
-            case Targets.USERNAME:
+            case FieldTarget.USERNAME:
                 return self.username
-            case Targets.PASSWORD:
+            case FieldTarget.PASSWORD:
                 return self.password
-            case Targets.TOTP:
+            case FieldTarget.TOTP:
                 return self.totp
-            case Targets.NOTES:
+            case FieldTarget.NOTES:
                 return self.notes
             case _ if target.is_uri():
                 return self.uris[target.uri_index()]
@@ -34,12 +34,12 @@ class Credentials(DetailedEntry):
                 )
 
     @property
-    def default_target(self) -> Sequence[Target]:
-        return [Targets.USERNAME, Targets.PASSWORD]
+    def default_target(self) -> Sequence[FieldTarget]:
+        return [FieldTarget.USERNAME, FieldTarget.PASSWORD]
 
     @property
-    def default_autotype_target(self) -> Sequence[TypeTarget]:
-        return [Targets.USERNAME, TypeTargets.TAB, Targets.PASSWORD]
+    def default_autotype_target(self) -> Sequence[FieldTarget | TypeTarget]:
+        return [FieldTarget.USERNAME, TypeTarget.TAB, FieldTarget.PASSWORD]
 
     @property
     def totp(self):
