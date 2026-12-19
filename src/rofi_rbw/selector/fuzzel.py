@@ -28,7 +28,7 @@ class Fuzzel(Selector):
         display_fields: Sequence[DisplayFieldToken],
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget | TypeTarget] | None, Action | None, Entry | None]:
+    ) -> tuple[Sequence[FieldTarget | TypeTarget], Action | None, Entry | None]:
         parameters = [
             "fuzzel",
             "--dmenu",
@@ -50,14 +50,14 @@ class Fuzzel(Selector):
         )
 
         if fuzzel.returncode == 1:
-            return None, Action.CANCEL, None
+            return (), Action.CANCEL, None
         elif fuzzel.returncode >= 10:
             keybinding = keybindings[(fuzzel.returncode - 10)]
             return_action = keybinding.action
             return_targets = keybinding.targets
         else:
             return_action = None
-            return_targets = None
+            return_targets = ()
 
         selected = entries[int(fuzzel.stdout.strip())] if fuzzel.stdout.strip() else None
         return return_targets, return_action, selected
@@ -68,7 +68,7 @@ class Fuzzel(Selector):
         show_help_message: bool,
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget] | None, Action | None]:
+    ) -> tuple[Sequence[FieldTarget], Action | None]:
         parameters = [
             "fuzzel",
             "--dmenu",
@@ -89,7 +89,7 @@ class Fuzzel(Selector):
         )
 
         if fuzzel.returncode == 1:
-            return None, Action.CANCEL
+            return (), Action.CANCEL
         elif fuzzel.returncode >= 10:
             action = keybindings[(fuzzel.returncode - 10)].action
         else:

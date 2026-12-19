@@ -9,4 +9,4 @@ from .targets import FieldTarget, TypeTarget
 class Keybinding:
     shortcut: str
     action: Action | None
-    targets: Sequence[FieldTarget | TypeTarget] | None
+    targets: Sequence[FieldTarget | TypeTarget]

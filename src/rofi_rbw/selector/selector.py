@@ -55,7 +55,7 @@ class Selector(ABC):
         display_fields: Sequence[DisplayFieldToken],
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget | TypeTarget] | None, Action | None, Entry | None]:
+    ) -> tuple[Sequence[FieldTarget | TypeTarget], Action | None, Entry | None]:
         pass
 
     @abstractmethod
@@ -65,7 +65,7 @@ class Selector(ABC):
         show_help_message: bool,
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget] | None, Action | None]:
+    ) -> tuple[Sequence[FieldTarget], Action | None]:
         pass
 
     def _format_entries(self, entries: Sequence[Entry], display_fields: Sequence[DisplayFieldToken]) -> Sequence[str]:

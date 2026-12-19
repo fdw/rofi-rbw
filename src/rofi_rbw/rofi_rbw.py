@@ -59,13 +59,13 @@ class RofiRbw(object):
         if self.args.use_cache:
             cache.update(selected_entry)
 
-        if selected_targets is not None:
+        if selected_targets:
             self.args.targets = selected_targets
 
         if selected_action is not None:
             self.args.action = selected_action
 
-        if self.args.targets is not None and FieldTarget.MENU in self.args.targets:
+        if FieldTarget.MENU in self.args.targets:
             targets, action = self.__show_target_menu(
                 entry,
                 self.args.show_help,
@@ -78,7 +78,7 @@ class RofiRbw(object):
 
     def __show_target_menu(
         self, entry: DetailedEntry, show_help_message: bool
-    ) -> tuple[Sequence[FieldTarget] | None, Action | None]:
+    ) -> tuple[Sequence[FieldTarget], Action | None]:
         targets, action = self.selector.select_target(
             entry, show_help_message, self.args.parsed_menu_keybindings, additional_args=self.args.selector_args
         )

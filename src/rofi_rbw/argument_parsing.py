@@ -165,7 +165,7 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     if parsed_args.targets:
         parsed_args.targets = [parseTarget(target) for target in parsed_args.targets]
     else:
-        parsed_args.targets = None
+        parsed_args.targets = ()
 
     parsed_args.parsed_keybindings = []
     for keybinding in parsed_args.keybindings.split(","):
@@ -182,7 +182,7 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     for keybinding in parsed_args.menu_keybindings.split(","):
         elements = keybinding.split(":")
         parsed_args.parsed_menu_keybindings.append(
-            Keybinding(elements[0], Action(elements[1]) if elements[1] else None, None)
+            Keybinding(elements[0], Action(elements[1]) if elements[1] else None, ())
         )
 
     if parsed_args.display_fields is not None:

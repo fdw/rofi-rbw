@@ -27,9 +27,9 @@ class DetailedEntry(ABC):
         pass
 
     @property
-    def autotype_sequence(self) -> Sequence[FieldTarget | TypeTarget] | None:
+    def autotype_sequence(self) -> Sequence[FieldTarget | TypeTarget]:
         sequence = next((field for field in self.fields if field.key == "_autotype"), None)
         if sequence is None:
-            return None
+            return ()
 
         return [parseTarget(target_string) for target_string in sequence.value.strip().split(":")]

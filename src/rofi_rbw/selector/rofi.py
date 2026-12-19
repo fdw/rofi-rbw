@@ -29,7 +29,7 @@ class Rofi(Selector):
         display_fields: Sequence[DisplayFieldToken],
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget | TypeTarget] | None, Action | None, Entry | None]:
+    ) -> tuple[Sequence[FieldTarget | TypeTarget], Action | None, Entry | None]:
         parameters = [
             "rofi",
             "-markup-rows",
@@ -55,14 +55,14 @@ class Rofi(Selector):
         )
 
         if rofi.returncode == 1:
-            return None, Action.CANCEL, None
+            return (), Action.CANCEL, None
         elif rofi.returncode >= 10:
             keybinding = keybindings[(rofi.returncode - 10)]
             return_action = keybinding.action
             return_targets = keybinding.targets
         else:
             return_action = None
-            return_targets = None
+            return_targets = ()
 
         return return_targets, return_action, (entries[int(rofi.stdout.strip())])
 
@@ -83,7 +83,7 @@ class Rofi(Selector):
         show_help_message: bool,
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget] | None, Action | None]:
+    ) -> tuple[Sequence[FieldTarget], Action | None]:
         parameters = [
             "rofi",
             "-markup-rows",
@@ -106,7 +106,7 @@ class Rofi(Selector):
         )
 
         if rofi.returncode == 1:
-            return None, Action.CANCEL
+            return (), Action.CANCEL
         elif rofi.returncode >= 10:
             action = keybindings[(rofi.returncode - 10)].action
         else:

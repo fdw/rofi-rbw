@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from subprocess import run
+from typing import Never
 
 from ..abstractionhelper import is_installed
 from ..models.action import Action
@@ -28,7 +29,7 @@ class Bemenu(Selector):
         display_fields: Sequence[DisplayFieldToken],
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[None, Action | None, Entry | None]:
+    ) -> tuple[Sequence[Never], Action | None, Entry | None]:
         parameters = ["bemenu", "-p", prompt, *additional_args]
 
         bemenu = run(
@@ -38,9 +39,9 @@ class Bemenu(Selector):
             encoding="utf-8",
         )
         if bemenu.returncode == 0:
-            return None, None, self._find_entry(entries, bemenu.stdout, display_fields)
+            return (), None, self._find_entry(entries, bemenu.stdout, display_fields)
         else:
-            return None, Action.CANCEL, None
+            return (), Action.CANCEL, None
 
     def select_target(
         self,
@@ -48,7 +49,7 @@ class Bemenu(Selector):
         show_help_message: bool,
         keybindings: Sequence[Keybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget] | None, Action | None]:
+    ) -> tuple[Sequence[FieldTarget], Action | None]:
         parameters = ["bemenu", "-p", "Choose target", *additional_args]
 
         bemenu = run(
@@ -59,6 +60,6 @@ class Bemenu(Selector):
         )
 
         if bemenu.returncode == 1:
-            return None, Action.CANCEL
+            return (), Action.CANCEL
 
         return self._extract_targets(bemenu.stdout), None
