@@ -3,12 +3,12 @@ from html import escape
 from subprocess import run
 
 from ..abstractionhelper import is_installed
-from ..models.action import Action
 from ..models.detailed_entry import DetailedEntry
 from ..models.display_field_token import DisplayFieldToken
 from ..models.entry import Entry
-from ..models.keybinding import Keybinding
-from ..models.targets import FieldTarget, TypeTarget
+from ..models.keybinding import EntryKeybinding, MenuKeybinding, SyncKeybinding
+from ..models.markers import DEFAULT, DISMISSED, SYNC, Dismissed, Sync
+from ..models.selection import SelectedEntry, SelectedTargets
 from .selector import Selector
 
 
@@ -27,9 +27,9 @@ class Rofi(Selector):
         prompt: str,
         show_help_message: bool,
         display_fields: Sequence[DisplayFieldToken],
-        keybindings: Sequence[Keybinding],
+        keybindings: Sequence[SyncKeybinding | EntryKeybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget | TypeTarget], Action | None, Entry | None]:
+    ) -> Dismissed | Sync | SelectedEntry:
         parameters = [
             "rofi",
             "-markup-rows",
@@ -55,16 +55,35 @@ class Rofi(Selector):
         )
 
         if rofi.returncode == 1:
-            return (), Action.CANCEL, None
+            return DISMISSED
         elif rofi.returncode >= 10:
-            keybinding = keybindings[(rofi.returncode - 10)]
-            return_action = keybinding.action
-            return_targets = keybinding.targets
+            match keybindings[(rofi.returncode - 10)]:
+                case SyncKeybinding():
+                    return SYNC
+                case EntryKeybinding(action=action, targets=targets):
+                    return SelectedEntry(entries[int(rofi.stdout.strip())], action, targets)
         else:
-            return_action = None
-            return_targets = ()
+            return SelectedEntry(entries[int(rofi.stdout.strip())], DEFAULT, (DEFAULT,))
 
-        return return_targets, return_action, (entries[int(rofi.stdout.strip())])
+    def __build_parameters_for_keybindings(
+        self, keybindings: Sequence[SyncKeybinding | EntryKeybinding | MenuKeybinding]
+    ) -> Sequence[str]:
+        params = []
+        for index, keybinding in enumerate(keybindings):
+            params.extend([f"-kb-custom-{1 + index}", keybinding.shortcut])
+
+        return params
+
+    def __format_keybindings_message(self, keybindings: Sequence[SyncKeybinding | EntryKeybinding | MenuKeybinding]):
+        return [
+            "-mesg",
+            " | ".join(
+                [
+                    f"<b>{keybinding.shortcut}</b>: {self._format_action_and_targets(keybinding)}"
+                    for keybinding in keybindings
+                ]
+            ),
+        ]
 
     def _format_field(self, entry: Entry, token: DisplayFieldToken) -> str:
         match token:
@@ -81,9 +100,9 @@ class Rofi(Selector):
         self,
         entry: DetailedEntry,
         show_help_message: bool,
-        keybindings: Sequence[Keybinding],
+        keybindings: Sequence[SyncKeybinding | MenuKeybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget], Action | None]:
+    ) -> Dismissed | Sync | SelectedTargets:
         parameters = [
             "rofi",
             "-markup-rows",
@@ -106,28 +125,12 @@ class Rofi(Selector):
         )
 
         if rofi.returncode == 1:
-            return (), Action.CANCEL
+            return DISMISSED
         elif rofi.returncode >= 10:
-            action = keybindings[(rofi.returncode - 10)].action
+            match keybindings[(rofi.returncode - 10)]:
+                case SyncKeybinding():
+                    return SYNC
+                case MenuKeybinding(action=action):
+                    return SelectedTargets(self._extract_targets(rofi.stdout), action)
         else:
-            action = None
-
-        return (self._extract_targets(rofi.stdout)), action
-
-    def __build_parameters_for_keybindings(self, keybindings: Sequence[Keybinding]) -> Sequence[str]:
-        params = []
-        for index, keybinding in enumerate(keybindings):
-            params.extend([f"-kb-custom-{1 + index}", keybinding.shortcut])
-
-        return params
-
-    def __format_keybindings_message(self, keybindings: Sequence[Keybinding]):
-        return [
-            "-mesg",
-            " | ".join(
-                [
-                    f"<b>{keybinding.shortcut}</b>: {self._format_action_and_targets(keybinding)}"
-                    for keybinding in keybindings
-                ]
-            ),
-        ]
+            return SelectedTargets(self._extract_targets(rofi.stdout), DEFAULT)

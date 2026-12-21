@@ -10,7 +10,7 @@ class Cache:
         cache_file.parent.mkdir(exist_ok=True)
         self.cache = dict()
 
-    def sorted(self, entries: Sequence[Entry]) -> Sequence[Entry]:
+    def sort(self, entries: Sequence[Entry]) -> Sequence[Entry]:
         hashed_entries = {entry.hashed: entry for entry in entries}
         sorted_entries = []
 

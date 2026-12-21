@@ -64,7 +64,7 @@ def test_parse_arguments_action_sequence_delay(argv, expected):
 
 def test_parse_targets_classifies_control_tokens():
     args = parse_arguments(["--target", "tab", "--target", "username"])
-    assert args.targets == [TypeTarget.TAB, FieldTarget.USERNAME]
+    assert args.targets == (TypeTarget.TAB, FieldTarget.USERNAME)
     assert isinstance(args.targets[0], TypeTarget)
     assert isinstance(args.targets[1], FieldTarget)
 
@@ -72,6 +72,12 @@ def test_parse_targets_classifies_control_tokens():
 def test_parse_keybindings_classifies_targets():
     args = parse_arguments([])
     targets = args.parsed_keybindings[0].targets
-    assert targets == [FieldTarget.USERNAME, TypeTarget.TAB, FieldTarget.PASSWORD]
+    assert targets == (FieldTarget.USERNAME, TypeTarget.TAB, FieldTarget.PASSWORD)
     assert isinstance(targets[0], FieldTarget)
     assert isinstance(targets[1], TypeTarget)
+
+
+def test_parse_targets_rejects_default(capsys):
+    with pytest.raises(SystemExit):
+        parse_arguments(["--target", "default"])
+    assert '"--target default" is invalid' in capsys.readouterr().err

@@ -10,9 +10,11 @@ from ..models.detailed_entry import DetailedEntry
 from ..models.display_field_token import DisplayFieldToken
 from ..models.entry import Entry
 from ..models.identity import Identity
-from ..models.keybinding import Keybinding
+from ..models.keybinding import EntryKeybinding, MenuKeybinding, SyncKeybinding
+from ..models.markers import Default, Dismissed, EntryTarget, Menu, Sync
 from ..models.note import Note
-from ..models.targets import FieldTarget, TypeTarget
+from ..models.selection import SelectedEntry, SelectedTargets
+from ..models.targets import FieldTarget
 
 
 class Selector(ABC):
@@ -53,19 +55,9 @@ class Selector(ABC):
         prompt: str,
         show_help_message: bool,
         display_fields: Sequence[DisplayFieldToken],
-        keybindings: Sequence[Keybinding],
+        keybindings: Sequence[SyncKeybinding | EntryKeybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget | TypeTarget], Action | None, Entry | None]:
-        pass
-
-    @abstractmethod
-    def select_target(
-        self,
-        entry: DetailedEntry,
-        show_help_message: bool,
-        keybindings: Sequence[Keybinding],
-        additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget], Action | None]:
+    ) -> Dismissed | Sync | SelectedEntry:
         pass
 
     def _format_entries(self, entries: Sequence[Entry], display_fields: Sequence[DisplayFieldToken]) -> Sequence[str]:
@@ -85,6 +77,19 @@ class Selector(ABC):
             for entry in formatted_entries
         ]
 
+    def _format_field(self, entry: Entry, token: DisplayFieldToken) -> str:
+        match token:
+            case DisplayFieldToken.NAME_ONLY:
+                return entry.name
+            case DisplayFieldToken.NAME_WITH_FOLDER:
+                return f"{entry.folder}/{entry.name}" if entry.folder else entry.name
+            case DisplayFieldToken.FOLDER:
+                return entry.folder
+            case DisplayFieldToken.USER:
+                return entry.username
+            case DisplayFieldToken.FIRST_URI:
+                return entry.uris[0] if entry.uris else ""
+
     def _find_entry(
         self, entries: Sequence[Entry], formatted_string: str, display_fields: Sequence[DisplayFieldToken]
     ) -> Entry:
@@ -98,6 +103,31 @@ class Selector(ABC):
                 self._format_field(entry, token) == match.group(token.name.lower()).strip() for token in display_fields
             )
         )
+
+    def _format_action_and_targets(self, keybinding: SyncKeybinding | EntryKeybinding | MenuKeybinding) -> str:
+        match keybinding:
+            case SyncKeybinding():
+                return "Sync logins"
+            case EntryKeybinding(targets=targets) if any(isinstance(target, Menu) for target in targets):
+                return "Menu"
+            case EntryKeybinding(action=action, targets=targets):
+                action_word = action.value.title() if isinstance(action, Action) else "Default"
+                target_words = [target.raw for target in targets if not isinstance(target, (Default, EntryTarget))]
+                if target_words:
+                    return f"{action_word} {', '.join(target_words)}"
+                return action_word
+            case MenuKeybinding(action=action):
+                return action.value.title() if isinstance(action, Action) else "Default"
+
+    @abstractmethod
+    def select_target(
+        self,
+        entry: DetailedEntry,
+        show_help_message: bool,
+        keybindings: Sequence[SyncKeybinding | MenuKeybinding],
+        additional_args: Sequence[str],
+    ) -> Dismissed | Sync | SelectedTargets:
+        pass
 
     def _format_targets_from_entry(self, entry: DetailedEntry) -> Sequence[str]:
         match entry:
@@ -209,29 +239,6 @@ class Selector(ABC):
         if key.lower() in ["username", "password", "totp"] or re.match(r"^URI \d+$", key):
             return f"{key} (field)"
         return key
-
-    def _format_action_and_targets(self, keybinding: Keybinding) -> str:
-        if keybinding.targets and FieldTarget.MENU in keybinding.targets:
-            return "Menu"
-        elif keybinding.action == Action.SYNC:
-            return "Sync logins"
-        elif keybinding.targets:
-            return f"{keybinding.action.value.title()} {', '.join([target.raw for target in keybinding.targets])}"
-        else:
-            return keybinding.action.value.title()
-
-    def _format_field(self, entry: Entry, token: DisplayFieldToken) -> str:
-        match token:
-            case DisplayFieldToken.NAME_ONLY:
-                return entry.name
-            case DisplayFieldToken.NAME_WITH_FOLDER:
-                return f"{entry.folder}/{entry.name}" if entry.folder else entry.name
-            case DisplayFieldToken.FOLDER:
-                return entry.folder
-            case DisplayFieldToken.USER:
-                return entry.username
-            case DisplayFieldToken.FIRST_URI:
-                return entry.uris[0] if entry.uris else ""
 
     def _extract_targets(self, output: str) -> Sequence[FieldTarget]:
         return [FieldTarget(line.split(":")[0]) for line in output.strip().split("\n")]

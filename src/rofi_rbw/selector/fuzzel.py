@@ -2,12 +2,12 @@ from collections.abc import Sequence
 from subprocess import run
 
 from ..abstractionhelper import is_installed, is_wayland
-from ..models.action import Action
 from ..models.detailed_entry import DetailedEntry
 from ..models.display_field_token import DisplayFieldToken
 from ..models.entry import Entry
-from ..models.keybinding import Keybinding
-from ..models.targets import FieldTarget, TypeTarget
+from ..models.keybinding import EntryKeybinding, MenuKeybinding, SyncKeybinding
+from ..models.markers import DEFAULT, DISMISSED, SYNC, Dismissed, Sync
+from ..models.selection import SelectedEntry, SelectedTargets
 from .selector import Selector
 
 
@@ -26,9 +26,9 @@ class Fuzzel(Selector):
         prompt: str,
         show_help_message: bool,
         display_fields: Sequence[DisplayFieldToken],
-        keybindings: Sequence[Keybinding],
+        keybindings: Sequence[SyncKeybinding | EntryKeybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget | TypeTarget], Action | None, Entry | None]:
+    ) -> Dismissed | Sync | SelectedEntry:
         parameters = [
             "fuzzel",
             "--dmenu",
@@ -50,25 +50,47 @@ class Fuzzel(Selector):
         )
 
         if fuzzel.returncode == 1:
-            return (), Action.CANCEL, None
+            return DISMISSED
         elif fuzzel.returncode >= 10:
-            keybinding = keybindings[(fuzzel.returncode - 10)]
-            return_action = keybinding.action
-            return_targets = keybinding.targets
+            match keybindings[(fuzzel.returncode - 10)]:
+                case SyncKeybinding():
+                    return SYNC
+                case EntryKeybinding(action=action, targets=targets) if fuzzel.stdout.strip():
+                    return SelectedEntry(entries[int(fuzzel.stdout.strip())], action, targets)
+            return DISMISSED
         else:
-            return_action = None
-            return_targets = ()
+            return SelectedEntry(entries[int(fuzzel.stdout.strip())], DEFAULT, (DEFAULT,))
 
-        selected = entries[int(fuzzel.stdout.strip())] if fuzzel.stdout.strip() else None
-        return return_targets, return_action, selected
+    def __build_parameters_for_keybindings(
+        self, keybindings: Sequence[SyncKeybinding | EntryKeybinding | MenuKeybinding]
+    ) -> Sequence[str]:
+        params = []
+        for index, keybinding in enumerate(keybindings):
+            params.append(
+                f"--override=key-bindings.custom-{1 + index}={self.__translate_shortcut(keybinding.shortcut)}"
+            )
+        return params
+
+    def __translate_shortcut(self, shortcut: str) -> str:
+        return "+".join("Mod1" if token == "Alt" else token for token in shortcut.split("+"))
+
+    def __format_keybindings_message(
+        self, keybindings: Sequence[SyncKeybinding | EntryKeybinding | MenuKeybinding]
+    ) -> Sequence[str]:
+        return [
+            "--mesg",
+            " | ".join(
+                f"{keybinding.shortcut}: {self._format_action_and_targets(keybinding)}" for keybinding in keybindings
+            ),
+        ]
 
     def select_target(
         self,
         entry: DetailedEntry,
         show_help_message: bool,
-        keybindings: Sequence[Keybinding],
+        keybindings: Sequence[SyncKeybinding | MenuKeybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget], Action | None]:
+    ) -> Dismissed | Sync | SelectedTargets:
         parameters = [
             "fuzzel",
             "--dmenu",
@@ -89,29 +111,12 @@ class Fuzzel(Selector):
         )
 
         if fuzzel.returncode == 1:
-            return (), Action.CANCEL
+            return DISMISSED
         elif fuzzel.returncode >= 10:
-            action = keybindings[(fuzzel.returncode - 10)].action
+            match keybindings[(fuzzel.returncode - 10)]:
+                case SyncKeybinding():
+                    return SYNC
+                case MenuKeybinding(action=action):
+                    return SelectedTargets(self._extract_targets(fuzzel.stdout), action)
         else:
-            action = None
-
-        return (self._extract_targets(fuzzel.stdout)), action
-
-    def __build_parameters_for_keybindings(self, keybindings: Sequence[Keybinding]) -> Sequence[str]:
-        params = []
-        for index, keybinding in enumerate(keybindings):
-            params.append(
-                f"--override=key-bindings.custom-{1 + index}={self.__translate_shortcut(keybinding.shortcut)}"
-            )
-        return params
-
-    def __translate_shortcut(self, shortcut: str) -> str:
-        return "+".join("Mod1" if token == "Alt" else token for token in shortcut.split("+"))
-
-    def __format_keybindings_message(self, keybindings: Sequence[Keybinding]) -> Sequence[str]:
-        return [
-            "--mesg",
-            " | ".join(
-                f"{keybinding.shortcut}: {self._format_action_and_targets(keybinding)}" for keybinding in keybindings
-            ),
-        ]
+            return SelectedTargets(self._extract_targets(fuzzel.stdout), DEFAULT)

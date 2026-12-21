@@ -2,6 +2,7 @@ import pytest
 
 from rofi_rbw.models.card import Card
 from rofi_rbw.models.credentials import Credentials
+from rofi_rbw.models.field import Field
 from rofi_rbw.models.identity import Identity
 from rofi_rbw.models.note import Note
 from rofi_rbw.models.targets import FieldTarget, TypeTarget
@@ -36,10 +37,27 @@ def test_default_target_return_values(entry, expected_targets, expected_values):
 
 
 def test_autotype_sequence_classifies_targets():
-    from rofi_rbw.models.field import Field
-
     entry = Credentials("test", "", [Field("_autotype", "username:tab:password", None)], "user", "pass")
     sequence = entry.autotype_sequence
     assert sequence == [FieldTarget.USERNAME, TypeTarget.TAB, FieldTarget.PASSWORD]
     assert isinstance(sequence[0], FieldTarget)
     assert isinstance(sequence[1], TypeTarget)
+
+
+def test_autotype_sequence_treats_reserved_tokens_as_fields():
+    entry = Credentials(
+        "test",
+        "",
+        [
+            Field("_autotype", "username:tab:menu:default", None),
+            Field("menu", "menu value", None),
+            Field("default", "default value", None),
+        ],
+        "user",
+        "pass",
+    )
+    sequence = entry.autotype_sequence
+    assert sequence == [FieldTarget.USERNAME, TypeTarget.TAB, FieldTarget("menu"), FieldTarget("default")]
+    assert all(isinstance(target, (FieldTarget, TypeTarget)) for target in sequence)
+    assert entry[sequence[2]] == "menu value"
+    assert entry[sequence[3]] == "default value"

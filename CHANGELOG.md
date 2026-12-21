@@ -1,4 +1,7 @@
-# NEXY
+# NEXT
+## Changed
+- The syntax for keybindings has slightly changed. Old values are still accepted, but deprecated and will be removed in a minor version.
+
 ## Fixed
 - HTML characters are displayed correctly in rofi. (#145)
 

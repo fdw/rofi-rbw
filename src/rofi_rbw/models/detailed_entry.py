@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from rofi_rbw.models.field import Field
-from rofi_rbw.models.targets import FieldTarget, TypeTarget, parseTarget
+from rofi_rbw.models.targets import FieldTarget, TypeTarget, parse_field_or_type_target
 
 
 @dataclass(frozen=True)
@@ -32,4 +32,4 @@ class DetailedEntry(ABC):
         if sequence is None:
             return ()
 
-        return [parseTarget(target_string) for target_string in sequence.value.strip().split(":")]
+        return [parse_field_or_type_target(target_string) for target_string in sequence.value.strip().split(":")]

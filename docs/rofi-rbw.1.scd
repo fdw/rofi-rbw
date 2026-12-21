@@ -61,20 +61,28 @@ components of the selected entry.
 *--keybindings*=_KEYBINDINGS_
 	Define custom keybindings in the format
 	_<shortcut>:<action>:<target>_, where _shortcut_ is the desired
-	keybinding, _action_ is one of the values of *--action*, and
-	_target_ is one of the values of *--target*. Multiple keybindings
-	are concatenated with a comma; multiple targets for one shortcut
-	are concatenated with a colon. Within a sequence, the special
-	targets _enter_, _tab_, and _delay_ can be used; _delay_ waits for
-	the duration given by *--action-sequence-delay*.
+	keybinding, _action_ is one of _type_, _copy_, _print_, _default_,
+	or _sync_, and _target_ is one of the values of *--target*. The
+	action _default_ falls back to *--action*; _sync_ takes no
+	targets and syncs the vault. Multiple keybindings are concatenated
+	with a comma; multiple targets for one shortcut are concatenated
+	with a colon.
+	A target may also be _menu_, which opens the target
+	menu for an interactive pick in that position, or _default_, which
+	expands to the *--target* values (or the entry's defaults) and may
+	appear at most once. Within a sequence, the special targets _enter_,
+	_tab_, and _delay_ can be used; _delay_ waits for the duration given
+	by *--action-sequence-delay*.
 
 	This feature is only available in selectors that support custom
 	keybindings (currently *rofi* and *fuzzel*).
 
 *--menu-keybindings*=_KEYBINDINGS_
 	Define custom keybindings for the target menu in the format
-	_<shortcut>:<action>_. Multiple keybindings are concatenated with
-	a comma.
+	_<shortcut>:<action>_, where _action_ is one of _type_, _copy_,
+	_print_, _default_, or _sync_. The action _default_ keeps the
+	action currently in effect. Multiple keybindings are concatenated
+	with a comma.
 
 	This feature is only available in selectors that support custom
 	keybindings.

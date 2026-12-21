@@ -1,14 +1,13 @@
 from collections.abc import Sequence
 from subprocess import run
-from typing import Never
 
 from ..abstractionhelper import is_installed, is_wayland
-from ..models.action import Action
 from ..models.detailed_entry import DetailedEntry
 from ..models.display_field_token import DisplayFieldToken
 from ..models.entry import Entry
-from ..models.keybinding import Keybinding
-from ..models.targets import FieldTarget
+from ..models.keybinding import EntryKeybinding, MenuKeybinding, SyncKeybinding
+from ..models.markers import DEFAULT, DISMISSED, Dismissed, Sync
+from ..models.selection import SelectedEntry, SelectedTargets
 from .selector import Selector
 
 
@@ -27,9 +26,9 @@ class Wofi(Selector):
         prompt: str,
         show_help_message: bool,
         display_fields: Sequence[DisplayFieldToken],
-        keybindings: Sequence[Keybinding],
+        keybindings: Sequence[SyncKeybinding | EntryKeybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[Never], Action | None, Entry | None]:
+    ) -> Dismissed | Sync | SelectedEntry:
         parameters = ["wofi", "--dmenu", "-p", prompt, *additional_args]
 
         wofi = run(
@@ -39,17 +38,17 @@ class Wofi(Selector):
             encoding="utf-8",
         )
         if wofi.returncode == 0:
-            return (), None, self._find_entry(entries, wofi.stdout, display_fields)
+            return SelectedEntry(self._find_entry(entries, wofi.stdout, display_fields), DEFAULT, (DEFAULT,))
         else:
-            return (), Action.CANCEL, None
+            return DISMISSED
 
     def select_target(
         self,
         entry: DetailedEntry,
         show_help_message: bool,
-        keybindings: Sequence[Keybinding],
+        keybindings: Sequence[SyncKeybinding | MenuKeybinding],
         additional_args: Sequence[str],
-    ) -> tuple[Sequence[FieldTarget], Action | None]:
+    ) -> Dismissed | Sync | SelectedTargets:
         parameters = ["wofi", "--dmenu", "-p", "Choose target", *additional_args]
 
         wofi = run(
@@ -59,7 +58,7 @@ class Wofi(Selector):
             encoding="utf-8",
         )
 
-        if wofi.returncode == 1:
-            return (), Action.CANCEL
+        if wofi.returncode != 0:
+            return DISMISSED
 
-        return self._extract_targets(wofi.stdout), None
+        return SelectedTargets(self._extract_targets(wofi.stdout), DEFAULT)

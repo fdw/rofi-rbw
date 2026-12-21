@@ -1,5 +1,7 @@
 from enum import Enum
 
+from .markers import DEFAULT, ENTRY_TARGETS, MENU, Default, EntryTarget, Menu
+
 
 class TypeTarget(Enum):
     DELAY = "delay"
@@ -41,7 +43,6 @@ class FieldTarget:
     LICENSE_NUMBER: "FieldTarget"
     PASSPORT_NUMBER: "FieldTarget"
     NOTES: "FieldTarget"
-    MENU: "FieldTarget"
 
     def __init__(self, input: str):
         prepared_input = input.strip()
@@ -59,7 +60,6 @@ class FieldTarget:
             "first name",
             "last name",
             "license number",
-            "menu",
             "middle name",
             "notes",
             "number",
@@ -124,12 +124,22 @@ FieldTarget.SSN = FieldTarget("ssn")
 FieldTarget.LICENSE_NUMBER = FieldTarget("license number")
 FieldTarget.PASSPORT_NUMBER = FieldTarget("passport number")
 FieldTarget.NOTES = FieldTarget("notes")
-FieldTarget.MENU = FieldTarget("menu")
 
 _CONTROL_TOKENS = frozenset(token.value for token in TypeTarget)
 
 
-def parseTarget(token: str) -> FieldTarget | TypeTarget:
+def parse_target(token: str) -> FieldTarget | TypeTarget | Menu | Default | EntryTarget:
+    prepared = token.strip()
+    if prepared == "menu":
+        return MENU
+    if prepared == "default":
+        return DEFAULT
+    if prepared == "entry":
+        return ENTRY_TARGETS
+    return parse_field_or_type_target(prepared)
+
+
+def parse_field_or_type_target(token: str) -> FieldTarget | TypeTarget:
     prepared = token.strip()
     if prepared in _CONTROL_TOKENS:
         return TypeTarget(prepared)

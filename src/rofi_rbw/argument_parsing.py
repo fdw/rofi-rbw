@@ -8,8 +8,9 @@ import configargparse
 from . import __version__
 from .models.action import Action
 from .models.display_field_token import DisplayFieldToken
-from .models.keybinding import Keybinding
-from .models.targets import parseTarget
+from .models.keybinding import EntryKeybinding, MenuKeybinding, SyncKeybinding
+from .models.markers import DEFAULT
+from .models.targets import parse_target
 from .paths import config_file_locations
 
 
@@ -117,7 +118,7 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
                 "Alt+c:copy:password",
                 "Alt+u:copy:username",
                 "Alt+t:copy:totp",
-                "Alt+m::menu",
+                "Alt+m:default:menu",
                 "Alt+s:sync",
             ]
         ),
@@ -163,27 +164,20 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parsed_args.action = Action(parsed_args.action)
 
     if parsed_args.targets:
-        parsed_args.targets = [parseTarget(target) for target in parsed_args.targets]
+        parsed_args.targets = tuple(parse_target(target) for target in parsed_args.targets)
+        if DEFAULT in parsed_args.targets:
+            sys.stderr.write('error: "--target default" is invalid.\n')
+            raise SystemExit(2)
     else:
         parsed_args.targets = ()
 
-    parsed_args.parsed_keybindings = []
-    for keybinding in parsed_args.keybindings.split(","):
-        elements = keybinding.split(":")
-        parsed_args.parsed_keybindings.append(
-            Keybinding(
-                elements[0],
-                Action(elements[1]) if elements[1] else None,
-                [parseTarget(target_string) for target_string in elements[2:]],
-            )
-        )
+    parsed_args.parsed_keybindings = [
+        parse_entry_keybinding(keybinding) for keybinding in parsed_args.keybindings.split(",")
+    ]
 
-    parsed_args.parsed_menu_keybindings = []
-    for keybinding in parsed_args.menu_keybindings.split(","):
-        elements = keybinding.split(":")
-        parsed_args.parsed_menu_keybindings.append(
-            Keybinding(elements[0], Action(elements[1]) if elements[1] else None, ())
-        )
+    parsed_args.parsed_menu_keybindings = [
+        parse_menu_keybinding(keybinding) for keybinding in parsed_args.menu_keybindings.split(",")
+    ]
 
     if parsed_args.display_fields is not None:
         display_fields = [DisplayFieldToken(field) for field in parsed_args.display_fields]
@@ -199,3 +193,69 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parsed_args.display_fields = display_fields
 
     return parsed_args
+
+
+def parse_entry_keybinding(spec: str) -> SyncKeybinding | EntryKeybinding:
+    elements = spec.split(":")
+    shortcut = elements[0]
+    if len(elements) < 2:
+        sys.stderr.write(f'keybinding "{spec}" must have the form <shortcut>:<action>:<target>\n')
+        raise SystemExit(2)
+
+    action_token = elements[1]
+    if action_token == "sync":
+        if len(elements) > 2:
+            sys.stderr.write(f'keybinding "{spec}": "sync" cannot take targets\n')
+            raise SystemExit(2)
+        return SyncKeybinding(shortcut)
+
+    if action_token == "":
+        warn_on_deprecated_keybinding(spec, f"{shortcut}:default:{':'.join(elements[2:])}")
+        action = DEFAULT
+        target_tokens = elements[2:]
+        if not target_tokens:
+            sys.stderr.write(f'keybinding "{spec}" must have at least one target\n')
+            raise SystemExit(2)
+    elif action_token in ("type", "copy", "print", "default"):
+        action = Action(action_token) if action_token != "default" else DEFAULT
+        target_tokens = elements[2:]
+        if not target_tokens:
+            warn_on_deprecated_keybinding(spec, f"{spec}:default")
+            target_tokens = ["default"]
+    else:
+        sys.stderr.write(f'keybinding "{spec}": unknown action "{action_token}"\n')
+        raise SystemExit(2)
+
+    targets = []
+    for token in target_tokens:
+        if not token:
+            sys.stderr.write(f'keybinding "{spec}": targets must not be empty\n')
+            raise SystemExit(2)
+        targets.append(parse_target(token))
+
+    return EntryKeybinding(shortcut, action, targets)
+
+
+def warn_on_deprecated_keybinding(old: str, new: str) -> None:
+    sys.stderr.write(
+        f'warning: keybinding "{old}" is deprecated and will be removed in a future version. Use "{new}" instead.\n'
+    )
+
+
+def parse_menu_keybinding(spec: str) -> SyncKeybinding | MenuKeybinding:
+    elements = spec.split(":")
+    shortcut = elements[0]
+    if len(elements) != 2:
+        sys.stderr.write(f'menu keybinding "{spec}" must have the form <shortcut>:<action>\n')
+        raise SystemExit(2)
+
+    action_token = elements[1]
+    if action_token == "sync":
+        return SyncKeybinding(shortcut)
+    elif action_token in ("type", "copy", "print"):
+        return MenuKeybinding(shortcut, Action(action_token))
+    elif action_token == "default":
+        return MenuKeybinding(shortcut, DEFAULT)
+
+    sys.stderr.write(f'menu keybinding "{spec}": unknown action "{action_token}"\n')
+    raise SystemExit(2)

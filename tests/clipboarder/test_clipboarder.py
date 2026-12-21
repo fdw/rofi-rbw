@@ -3,12 +3,7 @@ from unittest.mock import patch
 from rofi_rbw.clipboarder.clipboarder import Clipboarder
 from rofi_rbw.clipboarder.wlclip import WlClipboarder, WlLegacyClipboarder
 
-
-def copy_with_mocked_run(clipboarder, returncode=0):
-    with patch("rofi_rbw.clipboarder.wlclip.run") as run:
-        run.return_value.returncode = returncode
-        clipboarder.copy_to_clipboard("secret")
-    return run
+from ..fakes import copy_with_mocked_run
 
 
 def test_wl_copy_legacy_is_never_chosen_automatically():

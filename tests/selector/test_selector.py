@@ -6,16 +6,8 @@ from rofi_rbw.models.EntryType import EntryType
 from rofi_rbw.models.identity import Identity
 from rofi_rbw.models.targets import FieldTarget
 
-from .DummySelector import DummySelector
-
-default_entry = Entry(
-    name="github",
-    folder="personal",
-    username="user",
-    type=EntryType.LOGIN,
-    uris=["https://github.com", "https://second.com"],
-)
-second_entry = Entry(name="site", folder="", username="longeruser", type=EntryType.LOGIN, uris=["https://example.com"])
+from ..data import default_entry, second_entry
+from ..fakes import DummySelector
 
 dummy_selector = DummySelector()
 
