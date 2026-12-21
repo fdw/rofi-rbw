@@ -90,7 +90,7 @@ class FieldTarget:
             return int(self.__value[4:]) - 1
 
     @property
-    def raw(self):
+    def raw(self) -> str:
         return self.__value
 
     def __eq__(self, other: object) -> bool:

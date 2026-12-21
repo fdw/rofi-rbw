@@ -95,6 +95,7 @@ class Selector(ABC):
     ) -> Entry:
         pattern = f"^{' {2,}'.join(f'(?P<{token.name.lower()}>.*?)' for token in display_fields)}$"
         match = re.compile(pattern).search(formatted_string)
+        assert match is not None
 
         return next(
             entry
@@ -112,7 +113,7 @@ class Selector(ABC):
                 return "Menu"
             case EntryKeybinding(action=action, targets=targets):
                 action_word = action.value.title() if isinstance(action, Action) else "Default"
-                target_words = [target.raw for target in targets if not isinstance(target, (Default, EntryTarget))]
+                target_words = [target.raw for target in targets if not isinstance(target, (Default, EntryTarget, Menu))]
                 if target_words:
                     return f"{action_word} {', '.join(target_words)}"
                 return action_word

@@ -149,7 +149,7 @@ class RofiRbw(object):
             case Action.COPY:
                 self.__copy_targets(detailed_entry, targets)
             case Action.PRINT:
-                print("\n".join([detailed_entry[target] for target in targets if isinstance(target, FieldTarget)]))
+                print("\n".join([detailed_entry[target] or "" for target in targets if isinstance(target, FieldTarget)]))
 
     def __type_targets(self, detailed_entry: DetailedEntry, targets: Sequence[FieldTarget | TypeTarget]):
         previous_empty = False
@@ -169,7 +169,7 @@ class RofiRbw(object):
                         if not previous_empty:
                             self.typer.press_key(Key.TAB)
             else:
-                value = detailed_entry[target]
+                value = detailed_entry[target] or ""
                 previous_empty = not value
                 self.typer.type_characters(value, self.args.start_delay, self.args.key_delay, self.active_window)
         if FieldTarget.PASSWORD in targets and isinstance(detailed_entry, Credentials) and detailed_entry.totp != "":
@@ -188,9 +188,10 @@ class RofiRbw(object):
                         time.sleep(self.args.action_sequence_delay / 1000)
             else:
                 value = detailed_entry[target]
-                previous_empty = not value
-                if previous_empty:
+                if not value:
+                    previous_empty = True
                     continue
+                previous_empty = False
                 self.clipboarder.copy_to_clipboard(value)
 
                 if self.args.use_notify_send:

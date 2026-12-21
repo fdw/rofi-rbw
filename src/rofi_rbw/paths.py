@@ -1,18 +1,21 @@
 import os
 from pathlib import Path
 
-if os.environ.get("XDG_CACHE_HOME"):
-    cache_file = Path(os.environ.get("XDG_CACHE_HOME")) / "rofi-rbw.runcache"
+xdg_cache_home = os.environ.get("XDG_CACHE_HOME")
+if xdg_cache_home:
+    cache_file = Path(xdg_cache_home) / "rofi-rbw.runcache"
 else:
     cache_file = Path.home() / ".cache" / "rofi-rbw.runcache"
 
-if os.environ.get("XDG_CONFIG_HOME"):
-    config_home = Path(os.environ.get("XDG_CONFIG_HOME"))
+xdg_config_home = os.environ.get("XDG_CONFIG_HOME")
+if xdg_config_home:
+    config_home = Path(xdg_config_home)
 else:
     config_home = Path.home() / ".config"
 
-if os.environ.get("XDG_CONFIG_DIRS"):
-    config_global = [Path(dir) for dir in os.environ.get("XDG_CONFIG_DIRS").split(":")]
+xdg_config_dirs = os.environ.get("XDG_CONFIG_DIRS")
+if xdg_config_dirs:
+    config_global = [Path(dir) for dir in xdg_config_dirs.split(":")]
 else:
     config_global = [Path("/etc/xdg")]
 

@@ -59,5 +59,8 @@ def test_autotype_sequence_treats_reserved_tokens_as_fields():
     sequence = entry.autotype_sequence
     assert sequence == [FieldTarget.USERNAME, TypeTarget.TAB, FieldTarget("menu"), FieldTarget("default")]
     assert all(isinstance(target, (FieldTarget, TypeTarget)) for target in sequence)
-    assert entry[sequence[2]] == "menu value"
-    assert entry[sequence[3]] == "default value"
+    menu_target, default_target = sequence[2], sequence[3]
+    assert isinstance(menu_target, FieldTarget)
+    assert isinstance(default_target, FieldTarget)
+    assert entry[menu_target] == "menu value"
+    assert entry[default_target] == "default value"

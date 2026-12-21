@@ -2,6 +2,7 @@ import argparse
 from collections.abc import Sequence
 from unittest.mock import patch
 
+from rofi_rbw.clipboarder.clipboarder import Clipboarder
 from rofi_rbw.models.action import Action
 from rofi_rbw.models.detailed_entry import DetailedEntry
 from rofi_rbw.models.display_field_token import DisplayFieldToken
@@ -9,8 +10,10 @@ from rofi_rbw.models.entry import Entry
 from rofi_rbw.models.keybinding import EntryKeybinding, MenuKeybinding, SyncKeybinding
 from rofi_rbw.models.markers import Dismissed, Sync
 from rofi_rbw.models.selection import SelectedEntry, SelectedTargets
+from rofi_rbw.notifier import Notifier
 from rofi_rbw.rofi_rbw import RofiRbw
 from rofi_rbw.selector.selector import Selector
+from rofi_rbw.typer.typer import Key, Typer
 
 
 class DummySelector(Selector):
@@ -78,30 +81,46 @@ class FakeRbw:
         self.synced = getattr(self, "synced", 0) + 1
 
 
-class FakeTyper:
+class FakeTyper(Typer):
     def __init__(self):
         self.typed = []
         self.pressed = []
 
-    def get_active_window(self):
-        return None
+    @staticmethod
+    def supported() -> bool:
+        return False
 
-    def press_key(self, key):
+    @staticmethod
+    def name() -> str:
+        return "fake"
+
+    def get_active_window(self) -> str:
+        return ""
+
+    def press_key(self, key: Key) -> None:
         self.pressed.append(key)
 
-    def type_characters(self, value, *a, **k):
-        self.typed.append(value)
+    def type_characters(self, characters: str, start_delay: int, key_delay: int, active_window: str) -> None:
+        self.typed.append(characters)
 
 
-class FakeClipboarder:
+class FakeClipboarder(Clipboarder):
     def __init__(self):
         self.copied = []
 
-    def copy_to_clipboard(self, value):
-        self.copied.append(value)
+    @staticmethod
+    def supported() -> bool:
+        return False
 
-    def clear_clipboard_after(self, seconds):
-        self.cleared_after = seconds
+    @staticmethod
+    def name() -> str:
+        return "fake"
+
+    def copy_to_clipboard(self, characters: str) -> None:
+        self.copied.append(characters)
+
+    def clear_clipboard_after(self, clear: int) -> None:
+        self.cleared_after = clear
 
 
 class FakeCache:
@@ -116,11 +135,11 @@ class FakeCache:
         pass
 
 
-class FakeNotifier:
+class FakeNotifier(Notifier):
     def __init__(self):
         self.messages = []
 
-    def notify(self, message):
+    def notify(self, message: str) -> None:
         self.messages.append(message)
 
 
@@ -148,7 +167,7 @@ def make_app(selector, rbw, action=Action.TYPE, targets=()):
     app.typer = FakeTyper()
     app.clipboarder = FakeClipboarder()
     app.notifer = FakeNotifier()
-    app.active_window = None
+    app.active_window = ""
     return app
 
 

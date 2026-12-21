@@ -31,6 +31,7 @@ include = ["docs/rofi-rbw.1"]
 dev = [
     "ruff>=0.16.0",
     "pytest>=9.0",
+    "ty>=1.5,<2",
 ]
 
 [tool.ruff]
