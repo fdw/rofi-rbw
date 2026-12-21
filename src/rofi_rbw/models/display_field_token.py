@@ -7,3 +7,4 @@ class DisplayFieldToken(Enum):
     FOLDER = "folder"
     USER = "user"
     FIRST_URI = "uri"
+    ALL_URIS = "all_uris"

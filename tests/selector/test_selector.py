@@ -20,8 +20,9 @@ dummy_selector = DummySelector()
         (DisplayFieldToken.FOLDER, "personal"),
         (DisplayFieldToken.USER, "user"),
         (DisplayFieldToken.FIRST_URI, "https://github.com"),
+        (DisplayFieldToken.ALL_URIS, "https://github.com https://second.com"),
     ],
-    ids=["name_only", "name_with_folder", "folder", "user", "first_uri"],
+    ids=["name_only", "name_with_folder", "folder", "user", "first_uri", "all_uris"],
 )
 def test_format_field_populated(token, expected):
     assert dummy_selector._format_field(default_entry, token) == expected
@@ -35,8 +36,16 @@ def test_format_field_populated(token, expected):
         (DisplayFieldToken.FOLDER, ""),
         (DisplayFieldToken.FIRST_URI, ""),
         (DisplayFieldToken.USER, ""),
+        (DisplayFieldToken.ALL_URIS, ""),
     ],
-    ids=["name_with_folder_no_folder", "empty_folder", "no_uris", "no_name", "empty_username"],
+    ids=[
+        "name_with_folder_no_folder",
+        "empty_folder",
+        "no_uris",
+        "no_name",
+        "empty_username",
+        "no_uris_at_all",
+    ],
 )
 def test_format_field_empty_defaults(token, expected):
     assert (
@@ -56,6 +65,27 @@ def test_format_field_uris_picks_first():
         uris=["https://first.com", "https://second.com"],
     )
     assert dummy_selector._format_field(entry, DisplayFieldToken.FIRST_URI) == "https://first.com"
+
+
+def test_format_field_uris_collects_all():
+    entry = Entry(
+        name="github",
+        folder="",
+        username="user",
+        type=EntryType.LOGIN,
+        uris=["https://first.com", "https://second.com", "https://third.com"],
+    )
+    assert (
+        dummy_selector._format_field(entry, DisplayFieldToken.ALL_URIS)
+        == "https://first.com https://second.com https://third.com"
+    )
+
+
+def test_search_terms_uris_collects_all():
+    assert (
+        dummy_selector._search_terms(default_entry, [DisplayFieldToken.ALL_URIS])
+        == "https://github.com https://second.com"
+    )
 
 
 @pytest.mark.parametrize(
@@ -128,8 +158,13 @@ def test_format_entries_padding(entries, tokens, expected):
             [DisplayFieldToken.NAME_ONLY, DisplayFieldToken.USER],
             0,
         ),
+        (
+            [default_entry, second_entry],
+            [DisplayFieldToken.NAME_WITH_FOLDER, DisplayFieldToken.USER, DisplayFieldToken.ALL_URIS],
+            0,
+        ),
     ],
-    ids=["two_columns", "three_columns", "single_column", "name_only_user"],
+    ids=["two_columns", "three_columns", "single_column", "name_only_user", "all_uris_displayed"],
 )
 def test_find_entry(entries, tokens, index):
     formatted = dummy_selector._format_entries(entries, tokens)[index]
