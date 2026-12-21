@@ -103,9 +103,9 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="store",
         nargs="*",
         choices=[field.value for field in DisplayFieldToken],
-        default=["uri"],
+        default=["all_uris"],
         metavar="SEARCH_FIELDS",
-        help='Set of additional fields to use for filtering, but not displayed. Defaults to "uri"',
+        help="Set of additional fields to use for filtering, but not displayed",
     )
     parser.add_argument("--no-cache", dest="use_cache", action="store_false", help="Don't save history in cache")
     parser.set_defaults(use_cache=True)

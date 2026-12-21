@@ -85,12 +85,17 @@ def test_parse_targets_rejects_default(capsys):
 
 def test_parse_arguments_search_fields_default():
     args = parse_arguments([])
-    assert args.search_fields == [DisplayFieldToken.FIRST_URI]
+    assert args.search_fields == [DisplayFieldToken.ALL_URIS]
 
 
 def test_parse_arguments_search_fields_explicit():
-    args = parse_arguments(["--search-fields", "folder", "uri"])
-    assert args.search_fields == [DisplayFieldToken.FOLDER, DisplayFieldToken.FIRST_URI]
+    args = parse_arguments(["--search-fields", "folder", "uri", "all_uris"])
+    assert args.search_fields == [DisplayFieldToken.FOLDER, DisplayFieldToken.FIRST_URI, DisplayFieldToken.ALL_URIS]
+
+
+def test_parse_arguments_display_fields_uris():
+    args = parse_arguments(["--display-fields", "name_with_folder", "all_uris"])
+    assert args.display_fields == [DisplayFieldToken.NAME_WITH_FOLDER, DisplayFieldToken.ALL_URIS]
 
 
 def test_parse_arguments_search_fields_empty_disables():

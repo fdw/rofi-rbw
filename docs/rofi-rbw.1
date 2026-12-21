@@ -60,7 +60,7 @@ Set the text of the prompt.\& Default is "Choose entry".\&
 \fB\-\-display\-fields\fR=\fIDISPLAY_FIELDS\fR [\fIDISPLAY_FIELDS\fR .\&.\&.\&]
 .RS 4
 Possible values: \fIname_only\fR, \fIname_with_folder\fR, \fIfolder\fR,
-\fIuser\fR, \fIuri\fR
+\fIuser\fR, \fIuri\fR, \fIall_uris\fR
 .PP
 Ordered list of fields to show in the selection list, given as
 separate arguments (e.\&g.\& \fB\-\-display\-fields\fR \fIname_only\fR \fIuser\fR).\&
@@ -71,12 +71,12 @@ separate arguments (e.\&g.\& \fB\-\-display\-fields\fR \fIname_only\fR \fIuser\f
 \fB\-\-search\-fields\fR=\fISEARCH_FIELDS\fR [\fISEARCH_FIELDS\fR .\&.\&.\&]
 .RS 4
 Possible values: \fIname_only\fR, \fIname_with_folder\fR, \fIfolder\fR,
-\fIuser\fR, \fIuri\fR
+\fIuser\fR, \fIuri\fR, \fIall_uris\fR
 .PP
 Set of additional fields that can be used to filter entries even when
 they are not displayed, given as separate arguments (e.\&g.\&
-\fB\-\-search\-fields\fR \fIuri\fR).\& Only supported by \fBrofi\fR and \fBfuzzel\fR.\&
-Defaults to \fIuri\fR.\& Passing it without values disables the feature.\&
+\fB\-\-search\-fields\fR \fIall_uris\fR).\& Only supported by \fBrofi\fR and \fBfuzzel\fR.\&
+Defaults to \fIall_uris\fR.\& Passing it without values disables the feature.\&
 .PP
 .RE
 \fB\-\-no\-folder\fR (deprecated)

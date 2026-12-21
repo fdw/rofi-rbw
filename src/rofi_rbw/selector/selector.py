@@ -90,6 +90,8 @@ class Selector(ABC):
                 return entry.username
             case DisplayFieldToken.FIRST_URI:
                 return entry.uris[0] if entry.uris else ""
+            case DisplayFieldToken.ALL_URIS:
+                return " ".join(entry.uris)
 
     def _find_entry(
         self, entries: Sequence[Entry], formatted_string: str, display_fields: Sequence[DisplayFieldToken]

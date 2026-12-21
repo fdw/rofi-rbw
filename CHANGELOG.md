@@ -9,6 +9,7 @@
 - Identities are listed. By default, their first and last name are used for typing.
 - Rofi and Fuzzel can use invisible meta data to search.
 - `--clipboarder wl-copy-legacy` copies without `--sensitive`, for wl-clipboard older than 2.3.0. (#148)
+- For display and search fields, `all_uris` shows all configured URIs.
 
 # [1.7.0] - 2026-08-01
 ## Changed

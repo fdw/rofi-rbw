@@ -46,7 +46,7 @@ components of the selected entry.
 
 *--display-fields*=_DISPLAY_FIELDS_ [_DISPLAY_FIELDS_ ...]
 	Possible values: _name_only_, _name_with_folder_, _folder_,
-	_user_, _uri_
+	_user_, _uri_, _all_uris_
 
 	Ordered list of fields to show in the selection list, given as
 	separate arguments (e.g. *--display-fields* _name_only_ _user_).
@@ -55,12 +55,12 @@ components of the selected entry.
 
 *--search-fields*=_SEARCH_FIELDS_ [_SEARCH_FIELDS_ ...]
 	Possible values: _name_only_, _name_with_folder_, _folder_,
-	_user_, _uri_
+	_user_, _uri_, _all_uris_
 
 	Set of additional fields that can be used to filter entries even when
 	they are not displayed, given as separate arguments (e.g.
-	*--search-fields* _uri_). Only supported by *rofi* and *fuzzel*.
-	Defaults to _uri_. Passing it without values disables the feature.
+	*--search-fields* _all_uris_). Only supported by *rofi* and *fuzzel*.
+	Defaults to _all_uris_. Passing it without values disables the feature.
 
 *--no-folder* (deprecated)
 	Don't show folders in the list of possible entries. Superseded by
