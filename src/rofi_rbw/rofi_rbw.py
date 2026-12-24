@@ -149,7 +149,9 @@ class RofiRbw(object):
             case Action.COPY:
                 self.__copy_targets(detailed_entry, targets)
             case Action.PRINT:
-                print("\n".join([detailed_entry[target] or "" for target in targets if isinstance(target, FieldTarget)]))
+                print(
+                    "\n".join([detailed_entry[target] or "" for target in targets if isinstance(target, FieldTarget)])
+                )
 
     def __type_targets(self, detailed_entry: DetailedEntry, targets: Sequence[FieldTarget | TypeTarget]):
         previous_empty = False

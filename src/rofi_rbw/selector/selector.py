@@ -113,7 +113,9 @@ class Selector(ABC):
                 return "Menu"
             case EntryKeybinding(action=action, targets=targets):
                 action_word = action.value.title() if isinstance(action, Action) else "Default"
-                target_words = [target.raw for target in targets if not isinstance(target, (Default, EntryTarget, Menu))]
+                target_words = [
+                    target.raw for target in targets if not isinstance(target, (Default, EntryTarget, Menu))
+                ]
                 if target_words:
                     return f"{action_word} {', '.join(target_words)}"
                 return action_word
