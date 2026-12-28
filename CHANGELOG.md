@@ -1,4 +1,4 @@
-# NEXT
+# [2.0.0] - 2026-12-28
 ## Changed
 - The syntax for keybindings has slightly changed. Old values are still accepted, but deprecated and will be removed in a minor version.
 
@@ -6,8 +6,8 @@
 - HTML characters are displayed correctly in rofi. (#145)
 
 ## Added
-- Identities are listed. By default, their first and last name are used for typing.
-- Rofi and Fuzzel can use invisible meta data to search.
+- Identities are listed. By default, their first and last name are used for typing. (#151)
+- Rofi and Fuzzel can use invisible meta data to search. (#146)
 - `--clipboarder wl-copy-legacy` copies without `--sensitive`, for wl-clipboard older than 2.3.0. (#148)
 - For display and search fields, `all_uris` shows all configured URIs.
 - `tofi`, `hyprlauncher` and `dmenu` are supported as selectors.

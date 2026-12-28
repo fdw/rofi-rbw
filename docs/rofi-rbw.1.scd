@@ -1,4 +1,4 @@
-rofi-rbw(1) "Version 1.7.0" "Rofi Third-party Add-on Documentation"
+rofi-rbw(1) "Version 2.0.0" "Rofi Third-party Add-on Documentation"
 
 # NAME
 
