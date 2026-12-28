@@ -6,6 +6,10 @@ from rofi_rbw.clipboarder.wlclip import WlClipboarder, WlLegacyClipboarder
 from ..fakes import copy_with_mocked_run
 
 
+def test_best_option_by_name_finds_clipboarder():
+    assert Clipboarder.best_option("wl-copy").name() == "wl-copy"
+
+
 def test_wl_copy_legacy_is_never_chosen_automatically():
     assert not WlLegacyClipboarder.supported()
 

@@ -45,7 +45,7 @@ def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
         dest="selector",
         action="store",
         type=str,
-        choices=["rofi", "wofi", "fuzzel", "bemenu"],
+        choices=["rofi", "wofi", "fuzzel", "bemenu", "tofi", "hyprlauncher", "dmenu"],
         default=None,
         help="Choose the selector frontend",
     )

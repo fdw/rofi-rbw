@@ -1,7 +1,7 @@
-# rbw-rofi
+# rofi-rbw
 ## A rofi (and dmenu-like) frontend for Bitwarden
 
-Based on the alternative [Bitwarden](https://bitwarden.com/) CLI [rbw](https://github.com/doy/rbw/) and inspired by [rofi-pass](https://github.com/carnager/rofi-pass), `rbw-rofi` is a simplistic password typer/copier using [rofi](https://github.com/davatorium/rofi), [wofi](https://hg.sr.ht/~scoopta/wofi),  [fuzzel](https://codeberg.org/dnkl/fuzzel), and [bemenu](https://github.com/Cloudef/bemenu).
+Based on the alternative [Bitwarden](https://bitwarden.com/) CLI [rbw](https://github.com/doy/rbw/) and inspired by [rofi-pass](https://github.com/carnager/rofi-pass), `rofi-rbw` is a simple password typer/copier using [rofi](https://github.com/davatorium/rofi), [fuzzel](https://codeberg.org/dnkl/fuzzel) (and similar dmenu-like selectors).
 
 ![Screenshot of rofi-rbw](screenshot.png?raw=true)
 ![Screenshot of a rofi-rbw entry menu](screenshot-menu.png?raw=true)
@@ -37,8 +37,8 @@ Please check the [man page](docs/rofi-rbw.1.scd) for details.
 | `--action-sequence-delay` |              | delay in milliseconds (default is `1000`)                     | Duration to wait when a `delay` step is encountered in a keybinding sequence (e.g. `Alt+c:copy:username:delay:password`), for both `type` and `copy` actions.                                                                                                                 |
 | `--no-help`               |              |                                                               | Don't show the help message about the available shortcuts.                                                                                                                                                                                                                    |
 | `--display-fields`        |              | `name_only`, `name_with_folder`, `folder`, `user`, `uri`      | Ordered list of fields to show in the overview, given as separate arguments (e.g. `--display-fields name_only user`). Defaults to `name_with_folder user`.                                                                                                                    |
-| `--selector-args`         |              |                                                               | Define arguments that will be passed through to `rofi`, `wofi`, `fuzzel` or `bemenu`.<br/>Please note that you need to specify it as `--selector-args="<args>"` or `--selector-args " <args>"` because of a [bug in argparse](https://github.com/python/cpython/issues/53580) |
-| `--selector`              |              | `rofi`, `wofi`, `fuzzel`, `bemenu`                            | Show the selection dialog with this application. Chosen automatically by default.                                                                                                                                                                                             |
+| `--selector-args`         |              |                                                               | Define arguments that will be passed through to the chosen selector.<br/>Please note that you need to specify it as `--selector-args="<args>"` or `--selector-args " <args>"` because of a [bug in argparse](https://github.com/python/cpython/issues/53580) |
+| `--selector`              |              | `rofi`, `wofi`, `fuzzel`, `bemenu`, `tofi`, `hyprlauncher`, `dmenu` | Show the selection dialog with this application. Chosen automatically by default.                                                                   |
 | `--clipboarder`           |              | `xsel`, `xclip`, `wl-copy`, `wl-copy-legacy`                  | Access the clipboard with this application. Chosen automatically by default. `wl-copy-legacy` is for wl-clipboard older than 2.3.0 and is never chosen automatically.                                                                                                         |
 | `--typer`                 |              | `xdotool`, `wtype`, `ydotool`, `dotool`                       | Type the characters using this application. Chosen automatically by default.                                                                                                                                                                                                  |
 | `--use-notify-send`       |              |                                                               | Send a desktop notification after each field is copied (e.g. "username copied to clipboard").                                                                                                                                                                                 |
@@ -55,7 +55,7 @@ This sequence can also be defined as a field `_autotype` on each credential.
 [![Packaging status](https://repology.org/badge/vertical-allrepos/rofi-rbw.svg)](https://repology.org/project/rofi-rbw/versions)
 
 ## From PyPI
-`rofi-rbw` is on [PyPI](https://pypi.org/project/rofi-rbw/). You can install it with `pip install --user rofi-rbw` (or `sudo pip install rofi-rbw`).
+`rofi-rbw` is on [PyPI](https://pypi.org/project/rofi-rbw/). You can install it with `pipx install --user rofi-rbw`.
 
 ## Manually
 Download the wheel file from releases and install it with  `pipx install $filename`.
@@ -63,8 +63,8 @@ Note that it needs `configargparse` to work.
 
 ## Dependencies
 You also need:
-- Python 3.9 or higher
-- `rofi`, `wofi`, `fuzzel` or `bemenu`
+- Python 3.11 or higher
+- `rofi`, `wofi`, `fuzzel`, `bemenu`, `tofi`, `hyprlauncher` or `dmenu`
 - `rbw` 1.14 or higher
 - Something to programmatically type characters into other applications. Depending on your display server, it's `xdotool`, `wtype`, `ydotool` or `dotool`.
 - Something to copy text to the clipboard. Again, depending on the display server, you want `xclip`, `xsel` or `wl-copy`.

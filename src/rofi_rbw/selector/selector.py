@@ -21,11 +21,14 @@ class Selector(ABC):
     @staticmethod
     def best_option(name: str | None = None) -> "Selector":
         from .bemenu import Bemenu
+        from .dmenu import DMenu
         from .fuzzel import Fuzzel
+        from .hyprlauncher import Hyprlauncher
         from .rofi import Rofi
+        from .tofi import Tofi
         from .wofi import Wofi
 
-        available_selectors = [Rofi, Wofi, Fuzzel, Bemenu]
+        available_selectors = [Rofi, Wofi, Fuzzel, Bemenu, Tofi, Hyprlauncher, DMenu]
 
         if name is not None:
             try:
