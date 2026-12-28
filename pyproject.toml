@@ -29,7 +29,7 @@ include = ["docs/rofi-rbw.1"]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.16.0",
+    "ruff>=0.17.8",
     "pytest>=9.0",
     "ty>=1.5,<2",
 ]
