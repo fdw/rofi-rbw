@@ -31,6 +31,8 @@ class Cache:
     def update(self, entry: Entry):
         self.cache[entry.hashed] = self.cache.get(entry.hashed, 0) + 1.1
 
-        with cache_file.open("w") as f:
+        temp_file = cache_file.with_name(cache_file.name + ".tmp")
+        with temp_file.open("w") as f:
             for hashed, n in sorted(self.cache.items(), key=lambda i: i[1], reverse=True):
                 f.write(f"{floor(n)} {hashed}\n")
+        temp_file.rename(cache_file)
